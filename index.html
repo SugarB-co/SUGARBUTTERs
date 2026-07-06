@@ -1,0 +1,3109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sugar Butters F&B POS Web App</title>
+  <style>
+:root{
+  --bg:#fff9f0;
+  --panel:#ffffff;
+  --ink:#2a1a12;
+  --muted:#8a7164;
+  --line:#ead8ca;
+  --brand:#8b4a2b;
+  --brand2:#c98b54;
+  --brand3:#f4cf91;
+  --soft:#fff0df;
+  --good:#237a4b;
+  --bad:#b8372f;
+  --warn:#a66a00;
+  --shadow:0 18px 45px rgba(82,45,27,.10);
+  --radius:22px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#fff8ed 0%,#f8e7d6 55%,#fff 100%);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:
+ radial-gradient(circle at 20% 20%,rgba(201,139,84,.22),transparent 35%),
+ radial-gradient(circle at 80% 10%,rgba(139,74,43,.18),transparent 30%),
+ linear-gradient(145deg,#fffaf2,#f6dcc4)}
+.login-card{width:min(460px,100%);background:rgba(255,255,255,.88);backdrop-filter: blur(10px);border:1px solid rgba(255,255,255,.7);border-radius:32px;padding:30px;box-shadow:var(--shadow)}
+.login-card.clean-login{padding:34px 30px 28px}
+.clean-login .brand-lockup{flex-direction:column;text-align:center;gap:14px;margin-bottom:26px}
+.clean-login .brand-mark{width:92px;height:92px;border-radius:28px;font-size:22px}
+.clean-login .login-card h1,.clean-login h1{font-size:30px}
+.clean-login .btn.primary{margin-top:18px}
+.splash-login{min-height:280px;display:grid;place-items:center}
+.splash-login .brand-lockup{margin-bottom:8px}
+.splash-note{margin-top:4px;color:var(--muted);font-weight:800;text-align:center}
+.login-links{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px}
+.remember-login{display:flex;align-items:center;gap:9px;margin:12px 0 2px;color:#6d4a38;cursor:pointer}
+.remember-login input{width:20px;height:20px;min-height:0;flex:0 0 20px;accent-color:var(--brand)}
+.remember-login span{font-size:13px;font-weight:700}
+.link-btn{border:0;background:transparent;color:var(--brand);font-weight:900;padding:8px 4px}
+.link-btn:hover{text-decoration:underline}
+.restore-link{display:block;width:100%;text-align:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.restore-link:hover{color:var(--brand)}
+.brand-lockup{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.brand-mark{width:72px;height:72px;border-radius:24px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-weight:900;letter-spacing:.08em;box-shadow:0 15px 35px rgba(139,74,43,.25);overflow:hidden}
+.brand-mark img{width:100%;height:100%;object-fit:cover}
+.brand-mark.small{width:48px;height:48px;border-radius:16px;font-size:14px}
+.login-card h1{font-size:28px;margin:0 0 4px}
+.login-card p{margin:0;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;color:#6d4a38;margin:12px 0 6px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 0 0 4px rgba(201,139,84,.18)}
+
+.app-shell{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+.sidebar{background:#fffaf5;border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow:auto}
+.side-brand{display:flex;gap:12px;align-items:center;padding:12px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 28px rgba(82,45,27,.06)}
+.side-brand b{display:block;font-size:16px}
+.side-brand span{display:block;font-size:12px;color:var(--muted)}
+#mainNav{display:grid;gap:7px}
+.nav-btn{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:12px 14px;border-radius:16px;color:#5e4437;font-weight:700}
+.nav-btn.active,.nav-btn:hover{background:linear-gradient(135deg,var(--brand),#a9653e);color:#fff;box-shadow:0 12px 24px rgba(139,74,43,.20)}
+.nav-ico{width:24px;text-align:center}
+.side-footer{margin-top:auto;display:grid;gap:8px}
+.main{padding:24px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.topbar h2{font-size:30px;margin:0}
+.topbar p{margin:4px 0 0;color:var(--muted)}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.date-range{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:7px;border-radius:18px}
+.date-range input{border:0;padding:6px;min-width:135px}
+.period-preset{width:auto;min-width:135px;border-radius:14px;background:#fff}
+
+.btn{border:1px solid var(--line);background:#fff;color:var(--brand);border-radius:14px;padding:10px 14px;font-weight:800;box-shadow:0 8px 18px rgba(82,45,27,.05)}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-color:transparent}
+.btn.good{background:linear-gradient(135deg,#237a4b,#3fa46c);color:#fff;border-color:transparent}
+.btn.danger{background:linear-gradient(135deg,#a62b25,#d84a3d);color:#fff;border-color:transparent}
+.btn.danger-soft{background:#fff1ef;color:var(--bad);border-color:#f0c9c4}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.full{width:100%}
+.btn.small{padding:7px 10px;border-radius:10px;font-size:12px}
+.icon-btn{border:0;background:#fff3e8;border-radius:14px;width:38px;height:38px;font-size:22px;color:var(--brand)}
+
+.grid{display:grid;gap:16px}
+.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;min-width:0}
+.card h3{margin:0 0 12px;font-size:18px}
+.kpi{display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;right:-22px;top:-22px;width:88px;height:88px;border-radius:50%;background:rgba(201,139,84,.16)}
+.kpi .label{font-size:13px;color:var(--muted);font-weight:800}
+.kpi .value{font-size:28px;font-weight:950}
+.kpi .sub{font-size:12px;color:var(--muted)}
+
+.toolbar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.toolbar .left,.toolbar .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{max-width:320px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:18px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px;border-bottom:1px solid #f2e3d7;text-align:left;vertical-align:top}
+th{background:#fff5ea;color:#5b3a2b;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;z-index:1}
+tr:hover td{background:#fffaf5}
+td.num,th.num{text-align:right}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#fff3e7;color:#7b4a2e;font-weight:800;font-size:12px}
+.badge.good{background:#e9f8ef;color:var(--good)}
+.badge.bad{background:#fff0ee;color:var(--bad)}
+.badge.warn{background:#fff7df;color:var(--warn)}
+.muted{color:var(--muted)}
+.divider{height:1px;background:var(--line);margin:14px 0}
+
+.pos-layout{display:grid;grid-template-columns:1fr 410px;gap:16px;align-items:start}
+.product-panel{display:grid;gap:14px}
+.category-pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-weight:800;color:#6d4a38}
+.pill.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.product-card{border:1px solid var(--line);background:#fff;border-radius:20px;padding:12px;display:grid;gap:8px;box-shadow:0 10px 22px rgba(82,45,27,.06)}
+.product-img{height:88px;border-radius:16px;background:linear-gradient(135deg,#fff3e7,#f3c78e);display:grid;place-items:center;font-weight:950;color:var(--brand);overflow:hidden}
+.product-img img{width:100%;height:100%;object-fit:cover}
+.product-card b{font-size:14px}
+.product-card span{font-size:12px;color:var(--muted)}
+.product-card .price{font-size:17px;font-weight:950;color:var(--brand)}
+.cart{position:sticky;top:18px}
+.cashier-status,.receipt-meta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.cart-items{display:grid;gap:8px;max-height:300px;overflow:auto;padding-right:4px}
+.cart-row{display:grid;grid-template-columns:1fr auto;gap:8px;border:1px solid var(--line);border-radius:16px;padding:10px;background:#fffaf5}
+.qty{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.qty button{width:27px;height:27px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--brand);font-weight:900}
+.summary-row{display:flex;justify-content:space-between;gap:10px;margin:8px 0;color:#5b3a2b}
+.summary-row.total{font-size:22px;font-weight:950;color:var(--ink);border-top:1px dashed var(--line);padding-top:12px}
+
+.chart-list{display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:130px 1fr 90px;gap:10px;align-items:center;font-size:13px}
+.bar-bg{height:12px;background:#f3e1d4;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:999px}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:18px;background:#fffaf5}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid .full{grid-column:1/-1}
+.inline-actions{display:flex;gap:8px;flex-wrap:wrap}
+.receipt-preview{width:58mm;max-width:100%;background:#fff;padding:10px;border:1px dashed #999;color:#111;font-family:"Courier New",monospace;font-size:11px;line-height:1.28;margin:auto;white-space:pre-wrap}
+.receipt-preview.paper-80{width:80mm;font-size:11.5px}
+.receipt-tip{font-size:12px;text-align:center;margin:8px auto 0;max-width:360px}
+.receipt-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.wa-box{background:#eafff3;border:1px solid #bce6ca;border-radius:18px;padding:12px;white-space:pre-wrap;font-family:inherit;font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(42,26,18,.48);display:grid;place-items:center;padding:18px;z-index:99}
+.modal-panel{background:#fff;border-radius:26px;width:min(980px,100%);max-height:92vh;overflow:auto;box-shadow:0 25px 70px rgba(0,0,0,.25);border:1px solid var(--line)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h3{margin:0}
+#modalBody{padding:18px}
+.toast{position:fixed;right:18px;bottom:18px;background:#2a1a12;color:#fff;padding:13px 16px;border-radius:16px;box-shadow:var(--shadow);z-index:120;font-weight:800}
+.help-list{display:grid;gap:12px}
+.help-step{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.help-step .no{width:42px;height:42px;border-radius:16px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-weight:950}
+.workflow-card{margin-bottom:16px}
+.workflow-steps{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:9px;overflow-x:auto;padding-bottom:5px}
+.workflow-step{min-width:130px;border:1px solid var(--line);border-radius:16px;background:#fffaf5;padding:11px;text-align:left;color:var(--ink);display:flex;gap:9px;align-items:flex-start}
+.workflow-step:hover,.workflow-step.active{border-color:var(--brand2);background:var(--soft);transform:translateY(-1px)}
+.workflow-no{flex:0 0 28px;width:28px;height:28px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:900}
+.workflow-step b,.workflow-step small{display:block}
+.workflow-step b{font-size:13px}
+.workflow-step small{font-size:11px;color:var(--muted);line-height:1.3;margin-top:3px}
+.workflow-formula{margin-top:12px;padding:12px;border-radius:14px;background:#fff3e7;color:#6d4a38;font-size:13px}
+.recipe-preview-card .value{font-size:20px}
+
+.topbar-title{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.mobile-menu-btn{display:none;flex:0 0 44px;width:44px;height:44px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--brand);font-size:23px;font-weight:900;box-shadow:0 8px 18px rgba(82,45,27,.08)}
+.sidebar-backdrop{display:none}
+
+@media(max-width:1100px){
+  .app-shell{grid-template-columns:1fr}
+  .sidebar{
+    position:fixed;inset:0 auto 0 0;width:min(330px,88vw);height:100dvh;
+    z-index:110;transform:translateX(-105%);transition:transform .24s ease;
+    box-shadow:22px 0 55px rgba(42,26,18,.24);overscroll-behavior:contain;
+    padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))
+  }
+  .sidebar.mobile-open{transform:translateX(0)}
+  .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:109;border:0;background:rgba(42,26,18,.44);padding:0}
+  #mainNav{grid-template-columns:1fr}
+  .nav-btn{min-height:46px}
+  .mobile-menu-btn{display:grid;place-items:center}
+  .main{width:100%;padding:20px;overflow:hidden}
+  .pos-layout{grid-template-columns:1fr}
+  .cart{position:static}
+  .topbar{align-items:flex-start}
+  .topbar h2{font-size:27px}
+  body.mobile-menu-open{overflow:hidden}
+  .grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .product-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+}
+@media(max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{background:#fff8ef}
+  button,.btn,.link-btn,.pill,.nav-btn,.icon-btn{touch-action:manipulation}
+  input,select,textarea{font-size:16px;min-height:46px}
+  textarea{min-height:100px}
+  .grid.cols-2,.grid.cols-3,.grid.cols-4,.form-grid{grid-template-columns:1fr}
+  .main{padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+  .sidebar{padding-left:12px;padding-right:12px}
+  .topbar{display:grid;gap:12px;margin-bottom:14px}
+  .topbar-title{width:100%;align-items:center}
+  .topbar h2{font-size:23px;line-height:1.15}
+  .topbar p{font-size:12px;line-height:1.35}
+  .top-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .top-actions>.date-range{grid-column:1/-1}
+  .top-actions>.period-preset{width:100%;grid-column:1/-1}
+  .top-actions>.btn{width:100%;min-height:44px}
+  .date-range{width:100%;display:grid;grid-template-columns:1fr auto 1fr;justify-content:stretch;padding:5px}
+  .date-range input{min-width:0;width:100%;padding:7px 5px;font-size:14px}
+  .card{padding:14px;border-radius:18px}
+  .card h3{font-size:17px}
+  .kpi .value{font-size:24px}
+  .toolbar,.toolbar .left,.toolbar .right{width:100%}
+  .toolbar .left,.toolbar .right{display:grid;grid-template-columns:1fr}
+  .toolbar .btn,.toolbar input,.toolbar select,.search{width:100%;max-width:none;min-height:44px}
+  .btn{min-height:44px;padding:10px 12px}
+  .btn.small{min-height:38px;padding:8px 10px}
+  .icon-btn{min-width:44px;width:44px;height:44px}
+  .table-wrap{-webkit-overflow-scrolling:touch;max-width:100%;border-radius:14px}
+  .table-wrap table{min-width:720px}
+  th,td{padding:10px;white-space:normal}
+  td .btn{white-space:nowrap}
+  .inline-actions{min-width:135px}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .product-card{padding:10px;border-radius:17px;min-width:0}
+  .product-img{height:82px}
+  .product-card .price{font-size:15px}
+  .category-pills{overflow-x:auto;flex-wrap:nowrap;padding:2px 0 7px;scrollbar-width:none}
+  .category-pills::-webkit-scrollbar{display:none}
+  .pill{white-space:nowrap;min-height:42px}
+  .cart-items{max-height:none}
+  .cart-row{grid-template-columns:minmax(0,1fr) auto}
+  .qty button{width:34px;height:34px}
+  .summary-row.total{font-size:19px}
+  .receipt-actions{display:grid;grid-template-columns:1fr}
+  .receipt-actions .btn{width:100%}
+  .login-screen{padding:14px}
+  .login-card,.login-card.clean-login{padding:24px 18px;border-radius:24px}
+  .clean-login .brand-mark{width:78px;height:78px}
+  .clean-login .login-card h1,.clean-login h1{font-size:25px}
+  .login-links{align-items:stretch;flex-direction:column;text-align:center}
+  .link-btn{min-height:44px}
+  .modal{align-items:end;padding:0}
+  .modal-panel{width:100%;max-height:94dvh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .modal-head{padding:12px 14px}
+  #modalBody{padding:14px}
+  .toast{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));text-align:center}
+  .wa-box{overflow-wrap:anywhere}
+  .help-step{grid-template-columns:38px 1fr;padding:12px}
+  .help-step .no{width:38px;height:38px}
+  .workflow-steps{grid-template-columns:repeat(7,190px);scroll-snap-type:x proximity}
+  .workflow-step{min-width:190px;scroll-snap-align:start}
+  .recipe-preview-card .grid{grid-template-columns:1fr 1fr}
+  .bar-row{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .product-grid{grid-template-columns:1fr}
+  .side-brand{padding:10px}
+  .top-actions{grid-template-columns:1fr}
+  .top-actions>.date-range{grid-column:auto}
+  .date-range{grid-template-columns:1fr}
+  .date-range span{display:none}
+  .cashier-status,.receipt-meta{display:grid}
+  .cart-row{grid-template-columns:1fr}
+  .qty{justify-content:flex-start}
+  .summary-row{align-items:flex-start}
+  .summary-row>*:last-child{text-align:right}
+  .receipt-preview,.receipt-preview.paper-80{font-size:10px;overflow-x:auto}
+  .recipe-preview-card .grid{grid-template-columns:1fr}
+}
+@media(max-width:1100px) and (orientation:landscape) and (max-height:600px){
+  .sidebar{width:min(360px,72vw)}
+  .side-brand{padding:8px}
+  .nav-btn{min-height:40px;padding:8px 12px}
+  .side-footer{grid-template-columns:repeat(3,1fr)}
+  .side-footer .btn{font-size:11px;padding:7px}
+}
+@media print{
+  body *{visibility:hidden!important}
+  #printArea,#printArea *{visibility:visible!important}
+  #printArea{position:absolute;left:0;top:0;width:58mm;margin:0;padding:0}
+  body[data-receipt-paper="80"] #printArea{width:80mm!important}
+  .receipt-preview{border:0;width:58mm;font-size:10.5px;line-height:1.25}
+  .receipt-preview.paper-80{width:80mm;font-size:11px}
+}
+
+</style>
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card clean-login">
+      <div class="brand-lockup">
+        <div class="brand-mark" id="loginLogo">SB</div>
+        <div>
+          <h1 id="loginBusinessName">Sugar Butters POS</h1>
+          <p id="loginBusinessSubtitle">Main Outlet</p>
+        </div>
+      </div>
+      <label>User / Email</label>
+      <input id="loginUser" type="text" placeholder="Masukkan user atau email" autocomplete="username"/>
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="Masukkan password" autocomplete="current-password"/>
+      <label class="remember-login">
+        <input id="rememberLogin" type="checkbox"/>
+        <span>Ingat dan simpan login di perangkat ini</span>
+      </label>
+      <button class="btn primary full" onclick="login()">Masuk Dashboard</button>
+      <div class="login-links">
+        <button class="link-btn" onclick="openForgotPassword()">Lupa Password</button>
+        <button id="firstUserBtn" class="link-btn" onclick="openFirstUserSetup()">Tambah / Registrasi User</button>
+      </div>
+      <button class="link-btn restore-link" type="button" onclick="openRestoreAccess()">Pulihkan Data / Login Lama</button>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="side-brand">
+        <div class="brand-mark small" id="sideLogo">SB</div>
+        <div>
+          <b id="sideBusinessName">Sugar Butters</b>
+          <span id="sideOutletName">Main Outlet</span>
+        </div>
+      </div>
+      <nav id="mainNav"></nav>
+      <div class="side-footer">
+        <button class="btn ghost full" onclick="backupData()">Download Backup</button>
+        <button class="btn ghost full" onclick="renderView('dashboard')">Kembali Beranda</button>
+        <button class="btn danger-soft full" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+    <button id="sidebarBackdrop" class="sidebar-backdrop hidden" type="button" aria-label="Tutup menu" onclick="closeMobileMenu()"></button>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button id="mobileMenuButton" class="mobile-menu-btn" type="button" aria-label="Buka menu utama" aria-controls="sidebar" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+          <div>
+            <h2 id="pageTitle">Dashboard</h2>
+            <p id="pageSubtitle">Ringkasan operasional F&B hari ini</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <select id="periodPreset" class="period-preset" onchange="setPeriodPreset(this.value)" aria-label="Pilih periode laporan">
+            <option value="month">Bulan Ini</option>
+            <option value="today">Hari Ini</option>
+            <option value="week">Minggu Ini</option>
+            <option value="year">Tahun Ini</option>
+            <option value="all">Semua Data</option>
+          </select>
+          <div class="date-range">
+            <input id="filterStart" type="date" onchange="refreshAll()"/>
+            <span>—</span>
+            <input id="filterEnd" type="date" onchange="refreshAll()"/>
+          </div>
+          <button class="btn" onclick="setThisMonth()">Bulan Ini</button>
+          <button class="btn" onclick="setToday()">Hari Ini</button>
+        </div>
+      </header>
+
+      <section id="view"></section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="modalTitle">Modal</h3>
+        <button class="icon-btn" onclick="closeModal()">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+/* Sugar Butters F&B POS Web App
+   Aplikasi lokal tanpa server. Data disimpan di localStorage browser.
+*/
+const APP_KEY = "SB_FNB_POS_V1";
+const USER_KEY = "SB_FNB_POS_SESSION";
+const TEMP_USER_KEY = "SB_FNB_POS_SESSION_TEMP";
+const SAVED_LOGIN_KEY = "SB_FNB_POS_SAVED_LOGIN";
+const APP_VERSION = "3.4.0-google-sheet-autoconnect";
+
+/* ============================================================
+   KONEKSI GOOGLE SHEET OTOMATIS (isi SEKALI di sini)
+   Supaya file Index.html ini otomatis tersambung ke database
+   Google Sheet yang SAMA di perangkat/browser MANAPUN, tanpa
+   perlu isi manual satu-satu lewat menu Setting.
+
+   Cara isi:
+   1. Deploy Code.gs sebagai Web App (lihat panduan dari Claude).
+   2. Salin URL yang berakhiran "/exec".
+   3. Tempel di bawah ini, lalu simpan & upload ulang file ini.
+   Kalau dikosongkan (""), aplikasi berjalan seperti biasa dan
+   URL harus diisi manual lewat menu Setting > Akses Google Drive.
+   ============================================================ */
+const DEFAULT_GOOGLE_WEB_APP_URL = ""; // contoh: "https://script.google.com/macros/s/AKfycb.../exec"
+const DEFAULT_GOOGLE_ACCESS_KEY = "";  // opsional, isi hanya jika Anda sengaja memakai kunci akses
+
+const DEFAULT_UNITS = ["gr","kg","ml","liter","pcs","pack","box","porsi"];
+const DEFAULT_PRODUCT_CATEGORIES = ["Cookies","Brownies","Dessert","Cake","Bread","Pastry","Beverage","Hampers","Menu"];
+const DEFAULT_VARIANTS = ["Satuan","Box","Pack","Small","Medium","Large"];
+const DEFAULT_CHANNELS = ["Offline Store","WhatsApp","Instagram","Shopee Food","GrabFood","GoFood","Website","Marketplace"];
+const DEFAULT_PAYMENTS = ["Cash","QRIS","Bank BCA","Bank Mandiri","GoPay","OVO","ShopeePay","GrabPay"];
+const DEFAULT_EXPENSE_CATEGORIES = ["Bahan Baku","Kemasan","Operasional","Listrik & Air","Gas","Gaji","Sewa","Marketing","Transportasi","Maintenance","Lain-lain"];
+
+const navItems = [
+  ["dashboard","🏠","Dashboard","Ringkasan omzet, laba, channel, stok, dan performa menu"],
+  ["pos","🧾","Kasir POS","Input order, print struk, kirim WhatsApp"],
+  ["orders","📦","Order","Kelola transaksi, approve/cancel, riwayat struk"],
+  ["products","🍪","Produk","Menu, SKU, varian, harga, stok jadi"],
+  ["recipes","🧮","Resep & HPP","BOM bahan baku, margin, rekomendasi harga"],
+  ["inventory","🥣","Bahan/Stok","Bahan baku, stok minimum, alert restock"],
+  ["purchases","🛒","Pembelian","Input pembelian bahan dan update harga rata-rata"],
+  ["suppliers","🚚","Supplier","Data supplier dan kontak"],
+  ["customers","👥","Customer","Database pelanggan dan WhatsApp"],
+  ["promos","🏷️","Promo","Diskon nominal/persen per periode"],
+  ["expenses","💸","Pengeluaran","Biaya operasional dan cashflow"],
+  ["reports","📊","Laporan","Bulanan, tahunan, laba rugi, produk, channel"],
+  ["settings","⚙️","Setting","Profil bisnis, logo, user, pajak, struk"],
+  ["help","❔","Petunjuk","Alur penggunaan dari awal sampai laporan"]
+];
+
+const fmt = new Intl.NumberFormat("id-ID");
+const rupiah = n => "Rp " + fmt.format(Math.round(Number(n)||0));
+const num = n => Number(n)||0;
+const uid = p => p + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
+const todayISO = () => new Date().toISOString().slice(0,10);
+const monthStartISO = () => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0,10);
+};
+const monthEndISO = () => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth()+1, 0).toISOString().slice(0,10);
+};
+const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+const cleanPhone = s => {
+  let p = String(s||"").replace(/\D/g,"");
+  if(p.startsWith("0")) p = "62" + p.slice(1);
+  if(p.startsWith("8")) p = "62" + p;
+  return p;
+};
+const download = (filename, text, type="text/plain") => {
+  const blob = new Blob([text], {type});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+const toCSV = rows => rows.map(r => r.map(v => `"${String(v??"").replaceAll('"','""')}"`).join(",")).join("\n");
+
+let state = loadState();
+let currentView = "dashboard";
+let cart = [];
+let selectedCategory = "Semua";
+let serverSaveTimer = null;
+let serverSaveInProgress = false;
+let serverLoadedOnce = false;
+
+function defaultState(){
+  const sup1 = uid("sup_");
+  const ingFlour = uid("ing_"), ingButter = uid("ing_"), ingSugar = uid("ing_"), ingChoco = uid("ing_"), ingBox = uid("ing_");
+  const prod1 = uid("prd_"), prod2 = uid("prd_"), prod3 = uid("prd_"), prod4 = uid("prd_");
+  return {
+    settings:{
+      businessName:"Sugar Butters",
+      outletName:"Main Outlet",
+      ownerName:"Owner",
+      phone:"081234567890",
+      businessEmail:"",
+      loginRecoveryWhatsapp:"081234567890",
+      loginRecoveryEmail:"",
+      address:"Jakarta, Indonesia",
+      instagram:"@sugarbutterskitchen",
+      logo:"",
+      taxRate:0,
+      serviceRate:0,
+      lowStockThreshold:10,
+      receiptHeader:"Freshly baked with love",
+      receiptFooter:"Terima kasih sudah order di Sugar Butters 💛",
+      receiptPaper:"58",
+      receiptCopies:1,
+      cashierLabel:"Kasir",
+      printerMode:"Browser / Bluetooth paired",
+      receiptNote:"Barang yang sudah dibeli tidak dapat dikembalikan.",
+      waOpening:"Halo Kak, berikut detail pesanan Sugar Butters:",
+      waClosing:"Terima kasih. Ditunggu order berikutnya ya Kak 💛",
+      orderPrefix:"SB",
+      nextOrderNo:1,
+      googleSheetId:"",
+      googleDriveEmail:"",
+      googleWebAppUrl:"",
+      googleAccessKey:"",
+      autoApplyRecipePrice:true,
+      autoApplyPromo:true,
+      autoPaidExact:true,
+      preventNegativeStock:true,
+      skuPrefix:"SB"
+    },
+    users:[],
+    suppliers:[
+      {id:sup1,name:"Supplier Bahan Utama",phone:"081111111111",pic:"Admin Supplier",address:"Jakarta",notes:"Tepung, butter, gula"}
+    ],
+    ingredients:[
+      {id:ingFlour,name:"Tepung Premium",unit:"gr",stock:15000,minStock:3000,avgCost:18,supplierId:sup1},
+      {id:ingButter,name:"Butter",unit:"gr",stock:7000,minStock:1500,avgCost:95,supplierId:sup1},
+      {id:ingSugar,name:"Gula Halus",unit:"gr",stock:9000,minStock:2000,avgCost:22,supplierId:sup1},
+      {id:ingChoco,name:"Choco Chips",unit:"gr",stock:4500,minStock:1000,avgCost:85,supplierId:sup1},
+      {id:ingBox,name:"Box Packaging",unit:"pcs",stock:90,minStock:20,avgCost:1800,supplierId:sup1}
+    ],
+    products:[
+      {id:prod1,name:"Cookies Choco Butter",sku:"SB-CK-001",variant:"Box 6 pcs",category:"Cookies",price:42000,cost:23000,stock:30,minStock:5,active:true,image:""},
+      {id:prod2,name:"Brownies Fudgy",sku:"SB-BR-001",variant:"20x10 cm",category:"Brownies",price:68000,cost:39000,stock:15,minStock:4,active:true,image:""},
+      {id:prod3,name:"Mini Dessert Box",sku:"SB-DB-001",variant:"250 ml",category:"Dessert",price:28000,cost:16000,stock:24,minStock:6,active:true,image:""},
+      {id:prod4,name:"Hampers Sugar Butters",sku:"SB-HP-001",variant:"Premium",category:"Hampers",price:185000,cost:110000,stock:8,minStock:2,active:true,image:""}
+    ],
+    recipes:[
+      {id:uid("rcp_"),productId:prod1,yieldQty:1,overhead:2500,margin:45,lines:[
+        {ingredientId:ingFlour,qty:180},{ingredientId:ingButter,qty:120},{ingredientId:ingSugar,qty:90},{ingredientId:ingChoco,qty:80},{ingredientId:ingBox,qty:1}
+      ]},
+      {id:uid("rcp_"),productId:prod2,yieldQty:1,overhead:4000,margin:45,lines:[
+        {ingredientId:ingFlour,qty:240},{ingredientId:ingButter,qty:150},{ingredientId:ingSugar,qty:130},{ingredientId:ingChoco,qty:120},{ingredientId:ingBox,qty:1}
+      ]}
+    ],
+    customers:[
+      {id:uid("cus_"),name:"Customer Walk-In",phone:"",address:"",notes:""},
+      {id:uid("cus_"),name:"Kak Rani",phone:"081298765432",address:"Tangerang",notes:"Repeat order cookies"}
+    ],
+    promos:[
+      {id:uid("prm_"),name:"Promo Opening 10%",type:"percent",value:10,start:monthStartISO(),end:monthEndISO(),active:true}
+    ],
+    orders:[],
+    purchases:[],
+    expenses:[
+      {id:uid("exp_"),date:todayISO(),category:"Operasional",description:"Contoh biaya listrik",amount:50000,paymentMethod:"Bank BCA"}
+    ],
+    activity:[]
+  };
+}
+
+function normalizeState(data){
+  const base = defaultState();
+  const src = (data && typeof data === "object") ? data : {};
+  const fixed = {
+    settings:{...base.settings, ...(src.settings && typeof src.settings === "object" ? src.settings : {})},
+    users:Array.isArray(src.users) ? src.users : base.users,
+    suppliers:Array.isArray(src.suppliers) ? src.suppliers : base.suppliers,
+    ingredients:Array.isArray(src.ingredients) ? src.ingredients : base.ingredients,
+    products:Array.isArray(src.products) ? src.products : base.products,
+    recipes:Array.isArray(src.recipes) ? src.recipes : base.recipes,
+    customers:Array.isArray(src.customers) ? src.customers : base.customers,
+    promos:Array.isArray(src.promos) ? src.promos : base.promos,
+    orders:Array.isArray(src.orders) ? src.orders : [],
+    purchases:Array.isArray(src.purchases) ? src.purchases : [],
+    expenses:Array.isArray(src.expenses) ? src.expenses : [],
+    activity:Array.isArray(src.activity) ? src.activity : []
+  };
+  fixed.users = fixed.users.map((u,i)=>{
+    const email = u.email || "";
+    const username = u.username || (email ? email.split("@")[0] : `user${i+1}`);
+    return {
+      id:u.id || uid("usr_"),
+      name:u.name || email || username || `User ${i+1}`,
+      username,
+      email,
+      phone:u.phone || "",
+      recoveryEmail:u.recoveryEmail || email || "",
+      role:u.role || "Kasir",
+      password:u.password || "",
+      active:u.active !== false
+    };
+  });
+  fixed.suppliers = fixed.suppliers.map(s=>({id:s.id||uid("sup_"), name:s.name||"Supplier", phone:s.phone||"", pic:s.pic||"", address:s.address||"", notes:s.notes||""}));
+  fixed.ingredients = fixed.ingredients.map(i=>({id:i.id||uid("ing_"), name:i.name||"Bahan", unit:i.unit||"pcs", stock:num(i.stock), minStock:num(i.minStock), avgCost:num(i.avgCost), supplierId:i.supplierId||""}));
+  fixed.products = fixed.products.map(p=>({id:p.id||uid("prd_"), name:p.name||"Produk", sku:p.sku||"", variant:p.variant||"", category:p.category||"Menu", price:num(p.price), cost:num(p.cost), stock:num(p.stock), minStock:num(p.minStock), active:p.active !== false, image:p.image||""}));
+  fixed.recipes = fixed.recipes.map(r=>({
+    id:r.id||uid("rcp_"),
+    productId:r.productId||fixed.products[0]?.id||"",
+    yieldQty:num(r.yieldQty)||1,
+    overhead:num(r.overhead),
+    laborBatch:num(r.laborBatch),
+    utilityBatch:num(r.utilityBatch),
+    otherBatch:num(r.otherBatch),
+    packagingUnit:num(r.packagingUnit),
+    margin:num(r.margin),
+    lines:Array.isArray(r.lines)?r.lines.map(l=>({ingredientId:l.ingredientId||"", qty:num(l.qty)})).filter(l=>l.ingredientId):[]
+  }));
+  fixed.customers = fixed.customers.map(c=>({id:c.id||uid("cus_"), name:c.name||"Customer", phone:c.phone||"", address:c.address||"", notes:c.notes||""}));
+  fixed.promos = fixed.promos.map(p=>({id:p.id||uid("prm_"), name:p.name||"Promo", type:p.type||"percent", value:num(p.value), start:p.start||todayISO(), end:p.end||todayISO(), active:p.active !== false}));
+  fixed.orders = fixed.orders.map(o=>({id:o.id||uid("ord_"), orderNo:o.orderNo||"ORDER", date:o.date||todayISO(), time:o.time||"", customerId:o.customerId||"", customerName:o.customerName||"Customer", phone:o.phone||"", channel:o.channel||"Offline Store", paymentMethod:o.paymentMethod||"Cash", status:o.status||"Approved", paymentStatus:o.paymentStatus||"", items:Array.isArray(o.items)?o.items:[], discount:num(o.discount), promoId:o.promoId||"", promoName:o.promoName||"", service:num(o.service), tax:num(o.tax), paid:num(o.paid), note:o.note||""}));
+  fixed.purchases = fixed.purchases.map(p=>({
+    id:p.id||uid("pur_"), date:p.date||todayISO(), ingredientId:p.ingredientId||"", supplierId:p.supplierId||"",
+    qty:num(p.qty), total:num(p.total), unitCost:num(p.unitCost) || (num(p.qty)>0 ? num(p.total)/num(p.qty) : 0),
+    oldStock:num(p.oldStock), newStock:num(p.newStock), oldAvgCost:num(p.oldAvgCost), newAvgCost:num(p.newAvgCost),
+    paymentMethod:p.paymentMethod||"Cash", note:p.note||""
+  }));
+  fixed.expenses = fixed.expenses.map(e=>({id:e.id||uid("exp_"), date:e.date||todayISO(), category:e.category||"Operasional", description:e.description||"", amount:num(e.amount), paymentMethod:e.paymentMethod||"Cash"}));
+  fixed.settings.nextOrderNo = num(fixed.settings.nextOrderNo) || 1;
+  fixed.settings.taxRate = num(fixed.settings.taxRate);
+  fixed.settings.serviceRate = num(fixed.settings.serviceRate);
+  fixed.settings.autoApplyRecipePrice = fixed.settings.autoApplyRecipePrice !== false;
+  fixed.settings.autoApplyPromo = fixed.settings.autoApplyPromo !== false;
+  fixed.settings.autoPaidExact = fixed.settings.autoPaidExact !== false;
+  fixed.settings.preventNegativeStock = fixed.settings.preventNegativeStock !== false;
+  fixed.settings.skuPrefix = fixed.settings.skuPrefix || fixed.settings.orderPrefix || "SB";
+  // Auto-connect: kalau perangkat ini belum pernah diisi URL/kunci secara manual,
+  // pakai nilai DEFAULT_GOOGLE_WEB_APP_URL / DEFAULT_GOOGLE_ACCESS_KEY di atas.
+  // Kalau user pernah isi manual (beda dari default), pilihan manual itu tetap dihormati.
+  if(!String(fixed.settings.googleWebAppUrl || "").trim() && DEFAULT_GOOGLE_WEB_APP_URL){
+    fixed.settings.googleWebAppUrl = DEFAULT_GOOGLE_WEB_APP_URL;
+  }
+  if(!String(fixed.settings.googleAccessKey || "").trim() && DEFAULT_GOOGLE_ACCESS_KEY){
+    fixed.settings.googleAccessKey = DEFAULT_GOOGLE_ACCESS_KEY;
+  }
+  fixed.appVersion = APP_VERSION;
+  return fixed;
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(APP_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      const fixed = normalizeState(parsed);
+      localStorage.setItem(APP_KEY, JSON.stringify(fixed));
+      return fixed;
+    }
+  }catch(e){ console.warn("Data lokal rusak, memakai data default.", e); }
+  const initial = normalizeState(defaultState());
+  try{ localStorage.setItem(APP_KEY, JSON.stringify(initial)); }catch(e){ console.warn(e); }
+  return initial;
+}
+function hasGoogleSheetBackend(){
+  return typeof google !== "undefined" && google.script && google.script.run;
+}
+function markGoogleConnected_(res){
+  // Ini kunci status "Status Google" di menu Setting. Sebelumnya field ini
+  // TIDAK PERNAH diisi ketika aplikasi jalan lewat google.script.run (mode
+  // paling umum: dibuka langsung dari URL Web App Apps Script), sehingga
+  // badge selalu menampilkan "Belum tersambung" padahal datanya sebenarnya
+  // sudah tersambung & tersimpan ke Google Sheet di background.
+  state.settings.googleDriveEmail = "Tersambung (Apps Script)";
+  if(res && res.spreadsheetId) state.settings.googleSheetId = res.spreadsheetId;
+  if(res && res.spreadsheetUrl) localStorage.setItem(APP_KEY + "_SHEET_URL", res.spreadsheetUrl);
+  try{ localStorage.setItem(APP_KEY, JSON.stringify(state)); }catch(e){ console.warn(e); }
+}
+function saveStateToGoogleSheet(){
+  if(!hasGoogleSheetBackend() || serverSaveInProgress) return Promise.resolve();
+  serverSaveInProgress = true;
+  return new Promise(resolve => {
+    google.script.run
+      .withSuccessHandler(res => {
+        serverSaveInProgress = false;
+        markGoogleConnected_(res);
+        resolve(res);
+      })
+      .withFailureHandler(err => {
+        serverSaveInProgress = false;
+        console.error(err);
+        toast("Data lokal tersimpan, tetapi sinkron Google Sheet gagal. Cek izin Apps Script.");
+        resolve(null);
+      })
+      .saveServerState(JSON.stringify(state));
+  });
+}
+function loadStateFromGoogleSheet(){
+  if(!hasGoogleSheetBackend()) return Promise.resolve(false);
+  return new Promise(resolve => {
+    google.script.run
+      .withSuccessHandler(res => {
+        serverLoadedOnce = true;
+        if(res && res.state){
+          state = normalizeState(res.state);
+          markGoogleConnected_(res);
+          toast("Data tersambung ke Google Sheet.");
+          resolve(true);
+        }else{
+          markGoogleConnected_(res);
+          saveStateToGoogleSheet();
+          toast("Database Google Sheet dibuat.");
+          resolve(true);
+        }
+      })
+      .withFailureHandler(err => {
+        serverLoadedOnce = true;
+        console.error(err);
+        toast("Belum tersambung ke Google Sheet. Cek deployment Apps Script.");
+        resolve(false);
+      })
+      .getServerState();
+  });
+}
+/* Koneksi Google Drive tanpa Google Cloud/OAuth.
+   Aplikasi lokal memakai URL Web App Apps Script sebagai jembatan ke Google Sheet. */
+function googleBridgeUrl(action, extra={}){
+  const base = String(state?.settings?.googleWebAppUrl || "").trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/i.test(base)){
+    throw new Error("URL Web App Google Apps Script belum benar.");
+  }
+  const url = new URL(base);
+  url.searchParams.set("action", action);
+  const key = String(state?.settings?.googleAccessKey || "").trim();
+  if(key) url.searchParams.set("key", key);
+  Object.entries(extra).forEach(([name,value]) => url.searchParams.set(name, value));
+  return url.toString();
+}
+function hasGoogleDirectConfig(){
+  return !!String(state?.settings?.googleWebAppUrl || "").trim();
+}
+function jsonpGoogleBridge(action){
+  return new Promise((resolve, reject) => {
+    const callback = `sbGoogleCallback_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const script = document.createElement("script");
+    const timer = setTimeout(() => cleanup(new Error("Koneksi Google Drive timeout.")), 20000);
+    const cleanup = error => {
+      clearTimeout(timer);
+      try{ delete window[callback]; }catch(_){}
+      script.remove();
+      if(error) reject(error);
+    };
+    window[callback] = response => {
+      cleanup();
+      if(response?.ok === false) reject(new Error(response.message || "Koneksi Google Drive gagal."));
+      else resolve(response || {});
+    };
+    script.onerror = () => cleanup(new Error("URL Web App tidak dapat diakses."));
+    try{ script.src = googleBridgeUrl(action, {callback}); }
+    catch(error){ cleanup(error); return; }
+    document.head.appendChild(script);
+  });
+}
+function postGoogleBridge(action, data){
+  return new Promise((resolve, reject) => {
+    let url;
+    try{ url = googleBridgeUrl(action); }catch(error){ reject(error); return; }
+    const iframeName = `sbGoogleFrame_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const iframe = document.createElement("iframe");
+    const form = document.createElement("form");
+    iframe.name = iframeName;
+    iframe.className = "hidden";
+    form.method = "POST";
+    form.action = url;
+    form.target = iframeName;
+    form.className = "hidden";
+    const add = (name,value) => {
+      const input = document.createElement("input");
+      input.type = "hidden"; input.name = name; input.value = value;
+      form.appendChild(input);
+    };
+    add("action", action);
+    add("key", String(state?.settings?.googleAccessKey || ""));
+    add("data", JSON.stringify(data));
+    document.body.append(iframe, form);
+    let submitted = false;
+    iframe.onload = () => {
+      if(!submitted) return;
+      setTimeout(() => { form.remove(); iframe.remove(); resolve({ok:true}); }, 250);
+    };
+    setTimeout(() => {
+      submitted = true;
+      form.submit();
+      setTimeout(() => {
+        if(form.isConnected){ form.remove(); iframe.remove(); resolve({ok:true}); }
+      }, 12000);
+    }, 30);
+  });
+}
+function queueServerSave(){
+  if(!hasGoogleSheetBackend() && !hasGoogleDirectConfig()) return;
+  if(hasGoogleSheetBackend() && !serverLoadedOnce) return;
+  clearTimeout(serverSaveTimer);
+  serverSaveTimer = setTimeout(() => {
+    if(hasGoogleSheetBackend()) saveStateToGoogleSheet();
+    else saveStateToGoogleDriveDirect(false);
+  }, 900);
+}
+async function saveStateToGoogleDriveDirect(showMessage=true){
+  if(!hasGoogleDirectConfig()){
+    if(showMessage) toast("Isi URL Web App Google Apps Script di Setting.");
+    return;
+  }
+  if(serverSaveInProgress) return;
+  serverSaveInProgress = true;
+  try{
+    await postGoogleBridge("save", state);
+    // Catatan: jangan tangkap-diam error di sini. Pengiriman "save" lewat iframe
+    // tidak bisa membaca balasan server (dibatasi cross-origin), jadi verifikasi
+    // "info" ini adalah satu-satunya cara aplikasi tahu apakah backend benar-benar
+    // bisa dihubungi & kunci akses cocok. Kalau ini gagal, save juga kemungkinan besar gagal.
+    const info = await jsonpGoogleBridge("info");
+    if(info.spreadsheetUrl) localStorage.setItem(APP_KEY + "_SHEET_URL", info.spreadsheetUrl);
+    if(info.spreadsheetId) state.settings.googleSheetId = info.spreadsheetId;
+    state.settings.googleDriveEmail = "Google Drive via Apps Script";
+    localStorage.setItem(APP_KEY, JSON.stringify(state));
+    if(showMessage) toast("Data berhasil disimpan ke Google Drive.");
+  }catch(error){
+    console.error(error);
+    if(showMessage) toast(error.message || "Gagal menyimpan ke Google Drive.");
+  }finally{
+    serverSaveInProgress = false;
+  }
+}
+async function loadStateFromGoogleDriveDirect(showMessage=true, skipRender=false){
+  if(!hasGoogleDirectConfig()){
+    if(showMessage) toast("Isi URL Web App Google Apps Script di Setting.");
+    return false;
+  }
+  try{
+    const response = await jsonpGoogleBridge("load");
+    if(response.state){
+      const connection = {
+        googleWebAppUrl:state.settings.googleWebAppUrl,
+        googleAccessKey:state.settings.googleAccessKey
+      };
+      state = normalizeState(response.state);
+      Object.assign(state.settings, connection);
+      if(response.spreadsheetId) state.settings.googleSheetId = response.spreadsheetId;
+      state.settings.googleDriveEmail = "Google Drive via Apps Script";
+      localStorage.setItem(APP_KEY, JSON.stringify(state));
+      if(response.spreadsheetUrl) localStorage.setItem(APP_KEY + "_SHEET_URL", response.spreadsheetUrl);
+      // skipRender=true dipakai saat boot (init()) supaya tidak render dua kali:
+      // sekali dengan data lokal lalu sekali lagi dengan data server yang baru datang.
+      if(!skipRender){
+        updateBrand();
+        if(isSessionValid()) renderView(currentView); else showLogin();
+      }
+      if(showMessage) toast("Data berhasil dimuat dari Google Drive.");
+      return true;
+    }else{
+      await saveStateToGoogleDriveDirect(false);
+      if(showMessage) toast("Database Google Drive dibuat dan siap dipakai.");
+      return true;
+    }
+  }catch(error){
+    console.error(error);
+    if(showMessage) toast(error.message || "Gagal memuat data Google Drive.");
+    return false;
+  }
+}
+async function connectGoogleDrive(){
+  if(hasGoogleSheetBackend()){
+    await loadStateFromGoogleSheet();
+    renderView("settings");
+    toast("Google Drive tersambung langsung melalui Apps Script.");
+    return;
+  }
+  if(!hasGoogleDirectConfig()){
+    toast("Isi URL Web App Google Apps Script terlebih dahulu.");
+    return;
+  }
+  try{
+    const info = await jsonpGoogleBridge("setup");
+    if(info.spreadsheetUrl) localStorage.setItem(APP_KEY + "_SHEET_URL", info.spreadsheetUrl);
+    if(info.spreadsheetId) state.settings.googleSheetId = info.spreadsheetId;
+    state.settings.googleDriveEmail = "Google Drive via Apps Script";
+    localStorage.setItem(APP_KEY, JSON.stringify(state));
+    await loadStateFromGoogleDriveDirect(false);
+    await saveStateToGoogleDriveDirect(false);
+    renderView("settings");
+    toast("Google Drive berhasil tersambung tanpa Google Cloud Project.");
+  }catch(error){
+    console.error(error);
+    toast(error.message || "Koneksi gagal. Cek URL Web App dan deployment Apps Script.");
+  }
+}
+function openFirstUserSetup(){
+  const first = needsFirstUser();
+  openModal(first ? "Buat User Pertama" : "Tambah / Registrasi User", `
+    <div class="card" style="box-shadow:none">
+      <p class="muted">${first ? "Buat akun Owner pertama untuk membuka aplikasi." : "Tambahkan user login baru tanpa menghapus user yang sudah tersimpan."} Setelah disimpan, akun dapat langsung digunakan untuk login.</p>
+      <div class="form-grid">
+        <div><label>Nama</label><input id="firstUserName" value="${first?"Owner":""}" placeholder="Nama pengguna" oninput="fillAutomaticUsername('firstUserName','firstUsername')"/></div>
+        <div><label>Username</label><input id="firstUsername" value="${first?"owner":""}" placeholder="Username unik" oninput="this.dataset.manual='true'"/></div>
+        <div><label>Email</label><input id="firstUserEmail" type="email" placeholder="email@bisnis.com" oninput="fillAutomaticUsername('firstUserEmail','firstUsername')"/></div>
+        <div><label>WhatsApp</label><input id="firstUserPhone" placeholder="08xxxxxxxxxx"/></div>
+        <div><label>Role</label><select id="firstUserRole"><option ${first?"selected":""}>Owner</option><option>Admin</option><option ${!first?"selected":""}>Kasir</option></select></div>
+        <div><label>Password</label><input id="firstUserPassword" type="password" placeholder="Buat password login"/></div>
+        <div class="full"><label class="remember-login"><input id="registerRememberLogin" type="checkbox" checked/><span>Langsung masuk dan simpan login di perangkat ini</span></label></div>
+      </div>
+      <div class="receipt-actions"><button class="btn primary" onclick="saveFirstUser()">${first?"Simpan User Pertama":"Simpan User Baru"}</button></div>
+    </div>
+  `);
+}
+function usernameFromText(text){
+  return String(text||"").toLowerCase().split("@")[0].replace(/[^a-z0-9]+/g,"").slice(0,24);
+}
+function fillAutomaticUsername(sourceId,targetId){
+  const target=document.getElementById(targetId);
+  if(!target || target.dataset.manual==="true") return;
+  target.value=usernameFromText(val(sourceId));
+}
+function saveFirstUser(){
+  const username = val("firstUsername").trim();
+  const email = val("firstUserEmail").trim();
+  const password = val("firstUserPassword");
+  if(!username && !email){ toast("Isi username atau email."); return; }
+  if(!password){ toast("Isi password login."); return; }
+  if((state.users || []).some(u =>
+    (username && String(u.username||"").toLowerCase()===username.toLowerCase()) ||
+    (email && String(u.email||"").toLowerCase()===email.toLowerCase())
+  )){ toast("Username atau email sudah digunakan."); return; }
+  const first = needsFirstUser();
+  const user = {
+    id:uid("usr_"),
+    name:val("firstUserName").trim() || (first ? "Owner" : username || email),
+    username,
+    email,
+    phone:val("firstUserPhone").trim(),
+    recoveryEmail:email,
+    role:first ? "Owner" : (val("firstUserRole") || "Kasir"),
+    password,
+    active:true
+  };
+  state.users = Array.isArray(state.users) ? state.users : [];
+  state.users.push(user);
+  if(email && !state.settings.loginRecoveryEmail) state.settings.loginRecoveryEmail = email;
+  if(val("firstUserPhone") && !state.settings.loginRecoveryWhatsapp) state.settings.loginRecoveryWhatsapp = val("firstUserPhone").trim();
+  saveState();
+  const remember = document.getElementById("registerRememberLogin")?.checked !== false;
+  closeModal();
+  if(remember){
+    saveLoginSession(user, true);
+    showApp();
+    toast(first ? "User pertama dibuat dan login tersimpan." : "User baru dibuat dan langsung login.");
+  }else{
+    showLogin();
+    const loginInput = document.getElementById("loginUser");
+    if(loginInput) loginInput.value = username || email;
+    toast("User berhasil dibuat. Silakan login.");
+  }
+}
+function openRestoreAccess(){
+  openModal("Pulihkan Data & Login Lama", `
+    <div class="card" style="box-shadow:none">
+      <p class="muted">Kalau aplikasi ini sudah pernah dipakai dan pernah <b>Simpan &amp; Hubungkan Google Drive</b> di perangkat atau alamat lain, muat datanya di sini. User dan password lama otomatis bisa dipakai login lagi di alamat ini, tanpa perlu membuat user baru.</p>
+      <label>URL Web App Google Apps Script</label>
+      <input id="restoreWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeHtml(state.settings.googleWebAppUrl || "")}"/>
+      <label>Kunci Akses (isi jika dulu diisi)</label>
+      <input id="restoreAccessKey" placeholder="Opsional" value="${escapeHtml(state.settings.googleAccessKey || "")}"/>
+      <div class="receipt-actions"><button class="btn primary" onclick="restoreFromGoogleDriveLogin()">Muat Data dari Google Drive</button></div>
+      <div class="divider"></div>
+      <p class="muted">Atau pulihkan dari file <b>Download Backup JSON</b> yang pernah diunduh dari menu Setting di perangkat lama.</p>
+      <div class="receipt-actions">
+        <label class="btn full">Import Backup JSON<input type="file" accept="application/json" style="display:none" onchange="restoreFromBackupLogin(this)"/></label>
+      </div>
+      <p class="muted" style="margin-top:10px">Belum pernah setup sama sekali? Tutup jendela ini lalu pakai tombol <b>Buat User Pertama</b>.</p>
+    </div>
+  `);
+}
+async function restoreFromGoogleDriveLogin(){
+  const url = val("restoreWebAppUrl").trim();
+  if(!url){ toast("Isi URL Web App Google Apps Script."); return; }
+  state.settings.googleWebAppUrl = url;
+  state.settings.googleAccessKey = val("restoreAccessKey").trim();
+  closeModal();
+  toast("Memuat data dari Google Drive...");
+  await loadStateFromGoogleDriveDirect(true);
+}
+function restoreFromBackupLogin(input){
+  const f = input.files?.[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!data.settings) throw new Error("Format tidak cocok");
+      state = normalizeState(data);
+      saveState();
+      closeModal();
+      updateBrand();
+      showLogin();
+      toast(needsFirstUser() ? "Data dipulihkan, tetapi belum ada user aktif." : "Data & user berhasil dipulihkan. Silakan login.");
+    }catch(err){
+      toast("Import gagal: file JSON tidak cocok.");
+    }
+  };
+  reader.readAsText(f);
+}
+function openForgotPassword(){
+  openModal("Lupa Password", `
+    <div class="card" style="box-shadow:none">
+      <p class="muted">Masukkan username atau email yang terdaftar. Sistem akan menyiapkan bantuan melalui WhatsApp dan email yang didaftarkan di Setting/User.</p>
+      <label>User / Email</label>
+      <input id="forgotLoginId" placeholder="Masukkan user atau email"/>
+      <div class="receipt-actions"><button class="btn primary" onclick="preparePasswordRecovery()">Lanjutkan</button></div>
+    </div>
+  `);
+}
+function findUserByLogin(loginId){
+  const key = String(loginId || "").trim().toLowerCase();
+  return (state.users || []).find(u =>
+    String(u.username || "").toLowerCase() === key ||
+    String(u.email || "").toLowerCase() === key
+  );
+}
+function preparePasswordRecovery(){
+  const user = findUserByLogin(val("forgotLoginId"));
+  if(!user || user.active === false){
+    toast("User tidak ditemukan atau tidak aktif.");
+    return;
+  }
+  const waTarget = cleanPhone(user.phone || state.settings.loginRecoveryWhatsapp || state.settings.phone);
+  const mailTarget = user.recoveryEmail || user.email || state.settings.loginRecoveryEmail || state.settings.businessEmail;
+  openModal("Kirim Bantuan Password", `
+    <div class="card" style="box-shadow:none">
+      <h3>${escapeHtml(user.name)}</h3>
+      <div class="summary-row"><span>Username</span><b>${escapeHtml(user.username || "-")}</b></div>
+      <div class="summary-row"><span>Email</span><b>${escapeHtml(user.email || "-")}</b></div>
+      <p class="muted">Pilih pengiriman. Pesan akan membawa data user dan password yang tersimpan untuk akun ini.</p>
+      <div class="inline-actions">
+        <button class="btn good" onclick="sendPasswordWhatsApp('${user.id}')" ${waTarget ? "" : "disabled"}>Kirim WhatsApp</button>
+        <button class="btn" onclick="sendPasswordEmail('${user.id}')" ${mailTarget ? "" : "disabled"}>Kirim Email</button>
+      </div>
+    </div>
+  `);
+}
+function recoveryMessage(user){
+  const s = state.settings;
+  return [
+    `Halo, berikut data login ${s.businessName || "aplikasi kasir"}:`,
+    `Nama: ${user.name || "-"}`,
+    `Username: ${user.username || "-"}`,
+    `Email: ${user.email || "-"}`,
+    `Password: ${user.password || "-"}`,
+    "",
+    "Silakan login kembali dan simpan password dengan aman."
+  ].join("\n");
+}
+function sendPasswordWhatsApp(id){
+  const user = (state.users || []).find(u => u.id === id);
+  if(!user) return;
+  const target = cleanPhone(user.phone || state.settings.loginRecoveryWhatsapp || state.settings.phone);
+  if(!target){ toast("Nomor WhatsApp belum diisi di user atau Setting."); return; }
+  window.open(`https://wa.me/${target}?text=${encodeURIComponent(recoveryMessage(user))}`, "_blank");
+}
+function sendPasswordEmail(id){
+  const user = (state.users || []).find(u => u.id === id);
+  if(!user) return;
+  const target = user.recoveryEmail || user.email || state.settings.loginRecoveryEmail || state.settings.businessEmail;
+  if(!target){ toast("Email belum diisi di user atau Setting."); return; }
+  const subject = `Reset Password ${state.settings.businessName || "POS"}`;
+  window.location.href = `mailto:${target}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(recoveryMessage(user))}`;
+}
+function saveState(){
+  try{
+    state.appVersion = APP_VERSION;
+    localStorage.setItem(APP_KEY, JSON.stringify(state));
+    queueServerSave();
+    return true;
+  }catch(e){
+    console.error(e);
+    toast("Data gagal disimpan. Kemungkinan storage browser penuh karena gambar terlalu besar.");
+    return false;
+  }
+}
+function logActivity(text){
+  state.activity = Array.isArray(state.activity) ? state.activity : [];
+  state.activity.unshift({time:new Date().toISOString(), text});
+  state.activity = state.activity.slice(0,50);
+  saveState();
+}
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  setTimeout(()=>el.classList.add("hidden"),2600);
+}
+
+async function init(){
+  try{
+    document.getElementById("filterStart").value = monthStartISO();
+    document.getElementById("filterEnd").value = monthEndISO();
+    if(syncAutomaticData()) localStorage.setItem(APP_KEY, JSON.stringify(state));
+    restoreSavedLoginForm();
+
+    // PENTING: kalau ada backend Google (baik lewat google.script.run saat
+    // dibuka sebagai Web App Apps Script, ATAU lewat URL Web App manual di
+    // Setting), TUNGGU dulu datanya datang sebelum merender tampilan pertama.
+    // Sebelumnya aplikasi langsung render pakai data localStorage, lalu
+    // beberapa saat kemudian render ULANG begitu data server datang — inilah
+    // yang terlihat seperti "render dua kali" / tampilan berkedip/reset.
+    if(hasGoogleSheetBackend()){
+      await loadStateFromGoogleSheet();
+    }else if(hasGoogleDirectConfig()){
+      await loadStateFromGoogleDriveDirect(false, true);
+    }
+
+    // updateBrand() tidak perlu dipanggil di sini karena showApp()/showLogin()
+    // di bawah ini sudah memanggilnya sendiri — memanggilnya di sini juga
+    // hanya akan menyebabkan brand/logo dirender dua kali secara berurutan.
+    if(isSessionValid()) showApp();
+    else showLogin();
+  }catch(e){
+    console.error(e);
+    document.body.innerHTML = `<div style="padding:24px;font-family:Arial"><h2>Aplikasi gagal dimuat</h2><p>${escapeHtml(e.message)}</p><button onclick="localStorage.removeItem('${APP_KEY}');location.reload()">Reset Data Lokal</button></div>`;
+  }
+}
+function activeLoginUsers(){
+  return (state.users || []).filter(u => u.active !== false && u.password);
+}
+function needsFirstUser(){
+  return activeLoginUsers().length === 0;
+}
+function readSession(){
+  try{
+    return JSON.parse(localStorage.getItem(USER_KEY) || sessionStorage.getItem(TEMP_USER_KEY) || "{}");
+  }
+  catch(e){ return {}; }
+}
+function isSessionValid(){
+  const session = readSession();
+  if(!session || !session.id) return false;
+  return activeLoginUsers().some(u => u.id === session.id);
+}
+function showLogin(){
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  updateBrand();
+  const btn = document.getElementById("firstUserBtn");
+  if(btn) btn.textContent = needsFirstUser() ? "Buat User Pertama" : "Tambah / Registrasi User";
+  restoreSavedLoginForm();
+}
+function restoreSavedLoginForm(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(SAVED_LOGIN_KEY) || "{}");
+    const loginInput = document.getElementById("loginUser");
+    const remember = document.getElementById("rememberLogin");
+    if(loginInput && saved.loginId && !loginInput.value) loginInput.value = saved.loginId;
+    if(remember) remember.checked = !!saved.remember;
+  }catch(e){}
+}
+function saveLoginSession(user, remember){
+  const session = {id:user.id,name:user.name,username:user.username,email:user.email,role:user.role};
+  if(remember){
+    localStorage.setItem(USER_KEY, JSON.stringify(session));
+    sessionStorage.removeItem(TEMP_USER_KEY);
+    localStorage.setItem(SAVED_LOGIN_KEY, JSON.stringify({loginId:user.username || user.email || "",remember:true}));
+  }else{
+    sessionStorage.setItem(TEMP_USER_KEY, JSON.stringify(session));
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(SAVED_LOGIN_KEY);
+  }
+}
+function login(){
+  const loginId = val("loginUser").trim().toLowerCase();
+  const pass = val("loginPassword");
+  if(needsFirstUser()){
+    toast("Buat user pertama terlebih dahulu.");
+    openFirstUserSetup();
+    return;
+  }
+  const user = activeLoginUsers().find(u =>
+    String(u.username || "").toLowerCase() === loginId ||
+    String(u.email || "").toLowerCase() === loginId
+  );
+  if(!user || String(user.password) !== String(pass)){
+    toast("User atau password salah.");
+    return;
+  }
+  const remember = !!document.getElementById("rememberLogin")?.checked;
+  try{ saveLoginSession(user, remember); }catch(e){}
+  showApp();
+  toast(remember ? "Login berhasil dan disimpan di perangkat ini." : "Login berhasil untuk sesi ini.");
+}
+function logout(){
+  localStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(TEMP_USER_KEY);
+  updateBrand();
+  showLogin();
+}
+function forceResetLocal(){
+  if(!confirm("Reset aplikasi ke data demo? Data lokal di browser ini akan diganti.")) return;
+  localStorage.removeItem(APP_KEY);
+  localStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(TEMP_USER_KEY);
+  localStorage.removeItem(SAVED_LOGIN_KEY);
+  state = normalizeState(defaultState());
+  saveState();
+  location.reload();
+}
+function showApp(){
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  renderNav();
+  updateBrand();
+  renderView(currentView);
+}
+function renderNav(){
+  const nav = document.getElementById("mainNav");
+  nav.innerHTML = navItems.map(([id,ico,label]) =>
+    `<button class="nav-btn ${id===currentView?"active":""}" onclick="renderView('${id}');closeMobileMenu()"><span class="nav-ico">${ico}</span>${label}</button>`
+  ).join("");
+}
+function updateBrand(){
+  const s = state.settings;
+  const businessName = s.businessName || "Sugar Butters";
+  const outletName = s.outletName || "Main Outlet";
+  document.title = `${businessName} POS Web App`;
+  document.getElementById("sideBusinessName").textContent = businessName;
+  document.getElementById("sideOutletName").textContent = outletName;
+  const logoHtml = s.logo ? `<img src="${s.logo}" alt="Logo">` : "SB";
+  document.getElementById("sideLogo").innerHTML = logoHtml;
+  document.getElementById("loginLogo").innerHTML = logoHtml;
+  const loginName = document.getElementById("loginBusinessName");
+  const loginSub = document.getElementById("loginBusinessSubtitle");
+  if(loginName) loginName.textContent = `${businessName} POS`;
+  if(loginSub) loginSub.textContent = outletName;
+}
+
+function renderView(id){
+  currentView = id;
+  const item = navItems.find(n => n[0]===id);
+  document.getElementById("pageTitle").textContent = item?.[2] || "Dashboard";
+  document.getElementById("pageSubtitle").textContent = item?.[3] || "";
+  renderNav();
+  const map = {
+    dashboard: viewDashboard, pos: viewPOS, orders: viewOrders, products: viewProducts,
+    recipes: viewRecipes, inventory: viewInventory, purchases: viewPurchases,
+    suppliers: viewSuppliers, customers: viewCustomers, promos: viewPromos,
+    expenses: viewExpenses, reports: viewReports, settings: viewSettings, help: viewHelp
+  };
+  document.getElementById("view").innerHTML = (map[id] || viewDashboard)();
+  afterRender(id);
+}
+function afterRender(id){
+  if(id==="pos") renderPOSProducts();
+  if(id==="dashboard") renderDashboardCharts();
+  if(id==="reports") renderReportCharts();
+}
+function refreshAll(){ renderView(currentView); }
+function setToday(){
+  document.getElementById("filterStart").value = todayISO();
+  document.getElementById("filterEnd").value = todayISO();
+  const preset=document.getElementById("periodPreset"); if(preset) preset.value="today";
+  refreshAll();
+}
+function setThisMonth(){
+  document.getElementById("filterStart").value = monthStartISO();
+  document.getElementById("filterEnd").value = monthEndISO();
+  const preset=document.getElementById("periodPreset"); if(preset) preset.value="month";
+  refreshAll();
+}
+function setPeriodPreset(preset){
+  const now=new Date();
+  let start=todayISO(), end=todayISO();
+  if(preset==="week"){
+    const day=(now.getDay()+6)%7;
+    const first=new Date(now); first.setDate(now.getDate()-day);
+    const last=new Date(first); last.setDate(first.getDate()+6);
+    start=first.toISOString().slice(0,10); end=last.toISOString().slice(0,10);
+  }else if(preset==="month"){
+    start=monthStartISO(); end=monthEndISO();
+  }else if(preset==="year"){
+    start=`${now.getFullYear()}-01-01`; end=`${now.getFullYear()}-12-31`;
+  }else if(preset==="all"){
+    start="2000-01-01"; end="2999-12-31";
+  }
+  document.getElementById("filterStart").value=start;
+  document.getElementById("filterEnd").value=end;
+  refreshAll();
+}
+function periodOrders(){
+  const a = document.getElementById("filterStart").value || "1900-01-01";
+  const b = document.getElementById("filterEnd").value || "2999-12-31";
+  return state.orders.filter(o => o.date >= a && o.date <= b && o.status !== "Cancelled");
+}
+function periodExpenses(){
+  const a = document.getElementById("filterStart").value || "1900-01-01";
+  const b = document.getElementById("filterEnd").value || "2999-12-31";
+  return state.expenses.filter(e => e.date >= a && e.date <= b);
+}
+function calcOrder(o){
+  const subtotal = o.items.reduce((s,it)=>s + num(it.price)*num(it.qty),0);
+  const cogs = o.items.reduce((s,it)=>{
+    const p = state.products.find(x=>x.id===it.productId);
+    return s + num(it.qty) * num(it.cost ?? p?.cost);
+  },0);
+  const discount = num(o.discount);
+  const service = num(o.service);
+  const tax = num(o.tax);
+  const total = Math.max(0, subtotal - discount + service + tax);
+  return {subtotal,cogs,discount,service,tax,total,grossProfit: subtotal - discount - cogs};
+}
+function dashboardMetrics(){
+  const orders = periodOrders();
+  const expenses = periodExpenses();
+  const sales = orders.reduce((s,o)=>s+calcOrder(o).total,0);
+  const gross = orders.reduce((s,o)=>s+calcOrder(o).grossProfit,0);
+  const exp = expenses.reduce((s,e)=>s+num(e.amount),0);
+  const items = orders.reduce((s,o)=>s+o.items.reduce((a,i)=>a+num(i.qty),0),0);
+  const cogs = orders.reduce((s,o)=>s+calcOrder(o).cogs,0);
+  const cashIn = orders.reduce((s,o)=>s+Math.min(calcOrder(o).total,num(o.paid)),0);
+  const receivable = orders.reduce((s,o)=>s+Math.max(0,calcOrder(o).total-num(o.paid)),0);
+  return {orders, expenses, sales, gross, cogs, cashIn, receivable, exp, net:gross-exp, count:orders.length, items, avg: orders.length ? sales/orders.length : 0};
+}
+function groupSum(list, keyFn, valueFn){
+  const m = {};
+  list.forEach(x => {
+    const k = keyFn(x) || "-";
+    m[k] = (m[k]||0) + num(valueFn(x));
+  });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+function productSales(){
+  const rows = {};
+  periodOrders().forEach(o=>o.items.forEach(it=>{
+    const p = state.products.find(x=>x.id===it.productId);
+    const k = p?.name || it.name;
+    rows[k] = rows[k] || {qty:0,total:0};
+    rows[k].qty += num(it.qty);
+    rows[k].total += num(it.qty)*num(it.price);
+  }));
+  return Object.entries(rows).map(([name,v])=>({name,...v})).sort((a,b)=>b.qty-a.qty);
+}
+function lowStockItems(){
+  const prod = state.products.filter(p=>num(p.stock)<=num(p.minStock)).map(p=>({type:"Produk",name:p.name,stock:p.stock,unit:"pcs",min:p.minStock}));
+  const ing = state.ingredients.filter(i=>num(i.stock)<=num(i.minStock)).map(i=>({type:"Bahan",name:i.name,stock:i.stock,unit:i.unit,min:i.minStock}));
+  return [...prod,...ing];
+}
+function renderBars(id, rows, valueFormatter = v => rupiah(v)){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(!rows.length){ el.innerHTML = `<div class="empty">Belum ada data pada periode ini.</div>`; return; }
+  const max = Math.max(...rows.map(r=>num(r[1] ?? r.value ?? 0)),1);
+  el.innerHTML = rows.slice(0,8).map(r=>{
+    const label = Array.isArray(r) ? r[0] : r.name;
+    const value = Array.isArray(r) ? r[1] : r.value;
+    const w = Math.max(4, Math.round(num(value)/max*100));
+    return `<div class="bar-row"><b>${escapeHtml(label)}</b><div class="bar-bg"><div class="bar-fill" style="width:${w}%"></div></div><span class="num">${valueFormatter(value)}</span></div>`;
+  }).join("");
+}
+
+function viewDashboard(){
+  const m = dashboardMetrics();
+  const best = productSales()[0];
+  const low = lowStockItems();
+  return `
+    <div class="grid cols-4">
+      <div class="card kpi"><span class="label">Omzet</span><span class="value">${rupiah(m.sales)}</span><span class="sub">${m.count} transaksi</span></div>
+      <div class="card kpi"><span class="label">Gross Profit</span><span class="value">${rupiah(m.gross)}</span><span class="sub">Sebelum biaya operasional</span></div>
+      <div class="card kpi"><span class="label">Net Profit</span><span class="value">${rupiah(m.net)}</span><span class="sub">Gross profit - pengeluaran</span></div>
+      <div class="card kpi"><span class="label">Average Basket</span><span class="value">${rupiah(m.avg)}</span><span class="sub">Rata-rata per order</span></div>
+    </div>
+    <div class="grid cols-4" style="margin-top:16px">
+      <div class="card kpi"><span class="label">HPP Terjual</span><span class="value">${rupiah(m.cogs)}</span><span class="sub">Otomatis dari HPP produk</span></div>
+      <div class="card kpi"><span class="label">Kas Masuk</span><span class="value">${rupiah(m.cashIn)}</span><span class="sub">Pembayaran yang diterima</span></div>
+      <div class="card kpi"><span class="label">Piutang</span><span class="value">${rupiah(m.receivable)}</span><span class="sub">Sisa belum dibayar</span></div>
+      <div class="card kpi"><span class="label">Item Terjual</span><span class="value">${fmt.format(m.items)}</span><span class="sub">Total kuantitas produk</span></div>
+    </div>
+    <div class="grid cols-3" style="margin-top:16px">
+      <div class="card"><h3>Best Seller</h3>${best ? `<div class="kpi"><span class="value">${escapeHtml(best.name)}</span><span class="sub">${best.qty} item · ${rupiah(best.total)}</span></div>` : `<div class="empty">Belum ada penjualan.</div>`}</div>
+      <div class="card"><h3>Alert Stok</h3>${low.length ? low.slice(0,5).map(x=>`<div class="summary-row"><span>${escapeHtml(x.type)} · ${escapeHtml(x.name)}</span><b class="badge bad">${fmt.format(x.stock)} ${x.unit}</b></div>`).join("") : `<div class="empty">Stok aman.</div>`}</div>
+      <div class="card"><h3>Aktivitas Terbaru</h3>${(state.activity||[]).slice(0,5).map(a=>`<div class="summary-row"><span>${escapeHtml(a.text)}</span><small class="muted">${new Date(a.time).toLocaleString("id-ID")}</small></div>`).join("") || `<div class="empty">Belum ada aktivitas.</div>`}</div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card"><h3>Penjualan per Channel</h3><div id="chartChannel" class="chart-list"></div></div>
+      <div class="card"><h3>Metode Pembayaran</h3><div id="chartPayment" class="chart-list"></div></div>
+      <div class="card"><h3>Produk Terjual</h3><div id="chartProducts" class="chart-list"></div></div>
+      <div class="card"><h3>Pengeluaran per Kategori</h3><div id="chartExpense" class="chart-list"></div></div>
+    </div>
+  `;
+}
+function renderDashboardCharts(){
+  const orders = periodOrders();
+  renderBars("chartChannel", groupSum(orders, o=>o.channel, o=>calcOrder(o).total));
+  renderBars("chartPayment", groupSum(orders, o=>o.paymentMethod, o=>calcOrder(o).total));
+  renderBars("chartProducts", productSales().map(x=>[x.name,x.qty]), v => fmt.format(v)+" item");
+  renderBars("chartExpense", groupSum(periodExpenses(), e=>e.category, e=>e.amount));
+}
+
+function viewPOS(){
+  const customers = state.customers.map(c=>`<option value="${c.id}">${escapeHtml(c.name)} ${c.phone ? "· "+escapeHtml(c.phone):""}</option>`).join("");
+  const promos = activePromos();
+  return `
+    <div class="pos-layout">
+      <div class="product-panel">
+        <div class="card">
+          <div class="toolbar">
+            <div class="left">
+              <input id="posSearch" class="search" placeholder="Cari menu / SKU..." oninput="renderPOSProducts()"/>
+              <select id="posCategory" onchange="selectedCategory=this.value;renderPOSProducts()">
+                ${["Semua",...new Set(state.products.map(p=>p.category).filter(Boolean))].map(c=>`<option ${selectedCategory===c?"selected":""}>${escapeHtml(c)}</option>`).join("")}
+              </select>
+            </div>
+            <button class="btn primary" onclick="openProductForm()">+ Produk</button>
+          </div>
+          <div id="posProducts" class="product-grid"></div>
+        </div>
+      </div>
+      <div class="card cart">
+        <h3>Keranjang Kasir</h3>
+        <div class="cashier-status">
+          <span class="badge good">Struk ${escapeHtml(state.settings.receiptPaper || "58")}mm</span>
+          <span class="badge">${escapeHtml(state.settings.printerMode || "Browser / Bluetooth paired")}</span>
+        </div>
+        <label>Customer</label>
+        <select id="posCustomer" onchange="fillCustomerPhone()">
+          <option value="">Walk-In / Input Manual</option>${customers}
+        </select>
+        <div class="grid cols-2">
+          <div><label>Nama Customer</label><input id="posCustomerName" placeholder="Nama customer"/></div>
+          <div><label>No. WhatsApp</label><input id="posPhone" placeholder="08xxxxxxxxxx"/></div>
+        </div>
+        <div class="grid cols-2">
+          <div><label>Channel</label><select id="posChannel">${optionHtml(salesChannels(),"Offline Store")}</select></div>
+          <div><label>Pembayaran</label><select id="posPayment">${optionHtml(paymentMethods(),"Cash")}</select></div>
+          <div><label>Promo Aktif</label><select id="posPromo" onchange="renderCartSummaryOnly()"><option value="auto" ${state.settings.autoApplyPromo?"selected":""}>Otomatis pilih promo terbaik</option><option value="none" ${!state.settings.autoApplyPromo?"selected":""}>Tanpa promo</option>${promos.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} · ${p.type==="percent"?p.value+"%":rupiah(p.value)}</option>`).join("")}</select></div>
+          <div><label class="remember-login"><input id="autoPaidExact" type="checkbox" ${state.settings.autoPaidExact?"checked":""} onchange="renderCartSummaryOnly()"/><span>Bayar otomatis sesuai total</span></label></div>
+        </div>
+        <div id="cartItems" class="cart-items">${renderCartItems()}</div>
+        <div class="divider"></div>
+        <div class="grid cols-2">
+          <div><label>Diskon Manual</label><input id="cartDiscount" type="number" value="0" oninput="renderCartSummaryOnly()"/></div>
+          <div><label>Bayar</label><input id="cartPaid" type="number" value="0" oninput="renderCartSummaryOnly()"/></div>
+        </div>
+        <div id="cartSummary">${renderCartSummary()}</div>
+        <button class="btn good full" onclick="checkout()">Simpan & Cetak Struk</button>
+        <button class="btn danger-soft full" onclick="clearCart()">Kosongkan Keranjang</button>
+      </div>
+    </div>
+  `;
+}
+function renderPOSProducts(){
+  const el = document.getElementById("posProducts");
+  if(!el) return;
+  const q = (document.getElementById("posSearch")?.value || "").toLowerCase();
+  const cat = document.getElementById("posCategory")?.value || selectedCategory;
+  const products = state.products.filter(p => p.active && (cat==="Semua" || p.category===cat) && (`${p.name} ${p.sku} ${p.variant}`.toLowerCase().includes(q)));
+  el.innerHTML = products.length ? products.map(p => `
+    <div class="product-card">
+      <div class="product-img">${p.image ? `<img src="${p.image}" alt="">` : escapeHtml((p.name||"SB").split(" ").map(w=>w[0]).slice(0,2).join(""))}</div>
+      <b>${escapeHtml(p.name)}</b>
+      <span>${escapeHtml(p.sku)} · ${escapeHtml(p.variant||"-")}</span>
+      <div class="summary-row"><span>Stok</span><b class="${num(p.stock)<=num(p.minStock)?"badge bad":"badge good"}">${fmt.format(p.stock)}</b></div>
+      <div class="price">${rupiah(p.price)}</div>
+      <button class="btn primary full" onclick="addToCart('${p.id}')">Tambah</button>
+    </div>
+  `).join("") : `<div class="empty">Produk tidak ditemukan.</div>`;
+}
+function fillCustomerPhone(){
+  const id = document.getElementById("posCustomer").value;
+  const c = state.customers.find(x=>x.id===id);
+  if(c){
+    document.getElementById("posCustomerName").value = c.name;
+    document.getElementById("posPhone").value = c.phone || "";
+  }
+}
+function addToCart(productId){
+  const p = state.products.find(x=>x.id===productId);
+  if(!p) return;
+  const item = cart.find(x=>x.productId===productId);
+  if(item) item.qty += 1;
+  else cart.push({productId:p.id,name:p.name,qty:1,price:p.price,cost:p.cost,sku:p.sku});
+  rerenderCart();
+}
+function incCart(id, delta){
+  const item = cart.find(x=>x.productId===id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty<=0) cart = cart.filter(x=>x.productId!==id);
+  rerenderCart();
+}
+function renderCartItems(){
+  if(!cart.length) return `<div class="empty">Klik produk untuk menambahkan item.</div>`;
+  return cart.map(it=>`
+    <div class="cart-row">
+      <div><b>${escapeHtml(it.name)}</b><br/><span class="muted">${rupiah(it.price)} × ${it.qty}</span></div>
+      <div class="qty">
+        <button onclick="incCart('${it.productId}',-1)">−</button>
+        <b>${it.qty}</b>
+        <button onclick="incCart('${it.productId}',1)">+</button>
+      </div>
+    </div>
+  `).join("");
+}
+function cartTotals(){
+  const subtotal = cart.reduce((s,it)=>s+num(it.price)*num(it.qty),0);
+  const promoElement = document.getElementById("posPromo");
+  const promoValue = promoElement ? promoElement.value : (state.settings.autoApplyPromo ? "auto" : "none");
+  const promos = activePromos();
+  let promo = promos.find(p=>p.id===promoValue);
+  if(promoValue==="auto"){
+    promo = promos.map(p=>({promo:p,discount:promoDiscount(p,subtotal)})).sort((a,b)=>b.discount-a.discount)[0]?.promo;
+  }
+  const promoAmount = promoDiscount(promo,subtotal);
+  const manualDiscount = num(document.getElementById("cartDiscount")?.value);
+  const discount = Math.min(subtotal, promoAmount + manualDiscount);
+  const service = Math.round((subtotal-discount) * num(state.settings.serviceRate)/100);
+  const tax = Math.round((subtotal-discount+service) * num(state.settings.taxRate)/100);
+  const total = Math.max(0, subtotal - discount + service + tax);
+  const paid = num(document.getElementById("cartPaid")?.value);
+  const change = Math.max(0, paid-total);
+  return {subtotal,discount,manualDiscount,promoAmount,promo,service,tax,total,paid,change};
+}
+function renderCartSummary(t=cartTotals()){
+  return `
+    <div class="summary-row"><span>Subtotal</span><b>${rupiah(t.subtotal)}</b></div>
+    ${t.promo ? `<div class="summary-row"><span>Promo · ${escapeHtml(t.promo.name)}</span><b>-${rupiah(t.promoAmount)}</b></div>` : ""}
+    <div class="summary-row"><span>Total Diskon</span><b>-${rupiah(t.discount)}</b></div>
+    <div class="summary-row"><span>Service ${state.settings.serviceRate}%</span><b>${rupiah(t.service)}</b></div>
+    <div class="summary-row"><span>Pajak ${state.settings.taxRate}%</span><b>${rupiah(t.tax)}</b></div>
+    <div class="summary-row total"><span>Total</span><b>${rupiah(t.total)}</b></div>
+    <div class="summary-row"><span>Kembalian</span><b>${rupiah(t.change)}</b></div>
+  `;
+}
+function renderCartSummaryOnly(){
+  let t = cartTotals();
+  const autoPaid = document.getElementById("autoPaidExact")?.checked;
+  const paidInput = document.getElementById("cartPaid");
+  if(autoPaid && paidInput){
+    paidInput.value = Math.round(t.total);
+    t = cartTotals();
+  }
+  const el = document.getElementById("cartSummary");
+  if(el) el.innerHTML = renderCartSummary(t);
+}
+function rerenderCart(){
+  const el = document.getElementById("cartItems");
+  if(el) el.innerHTML = renderCartItems();
+  renderCartSummaryOnly();
+}
+function clearCart(){
+  cart = [];
+  rerenderCart();
+}
+function currentUser(){
+  const session = readSession();
+  const user = (state.users || []).find(u => u.id === session.id);
+  if(user) return user;
+  return {email:"", role:"Kasir", name:state.settings.cashierLabel || "Kasir"};
+}
+function checkout(){
+  if(!cart.length){ toast("Keranjang masih kosong."); return; }
+  const stockCheck = validateCartStock();
+  if(!stockCheck.ok && state.settings.preventNegativeStock){
+    toast(stockCheck.message);
+    return;
+  }
+  let t = cartTotals();
+  if(document.getElementById("autoPaidExact")?.checked && document.getElementById("cartPaid")){
+    document.getElementById("cartPaid").value=Math.round(t.total);
+    t=cartTotals();
+  }
+  const orderNo = `${state.settings.orderPrefix}-${new Date().getFullYear()}-${String(state.settings.nextOrderNo).padStart(5,"0")}`;
+  state.settings.nextOrderNo += 1;
+  const order = {
+    id:uid("ord_"),
+    orderNo,
+    date:todayISO(),
+    time:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),
+    customerId:document.getElementById("posCustomer").value,
+    customerName:document.getElementById("posCustomerName").value || "Customer",
+    phone:document.getElementById("posPhone").value,
+    channel:document.getElementById("posChannel").value,
+    paymentMethod:document.getElementById("posPayment").value,
+    cashier:currentUser().name || state.settings.cashierLabel || "Kasir",
+    status:"Approved",
+    paymentStatus:t.paid>=t.total?"Lunas":t.paid>0?"Sebagian":"Belum Bayar",
+    items:JSON.parse(JSON.stringify(cart)),
+    discount:t.discount, promoId:t.promo?.id||"", promoName:t.promo?.name||"", service:t.service, tax:t.tax, paid:t.paid,
+    note:""
+  };
+  reduceStockForOrder(order);
+  state.orders.unshift(order);
+  if(order.phone && !state.customers.some(c=>cleanPhone(c.phone)===cleanPhone(order.phone))){
+    state.customers.push({id:uid("cus_"),name:order.customerName,phone:order.phone,address:"",notes:"Auto dari kasir"});
+  }
+  saveState();
+  logActivity(`Order ${orderNo} tersimpan (${rupiah(t.total)})`);
+  cart = [];
+  renderView("pos");
+  openReceipt(order.id);
+}
+function validateCartStock(){
+  for(const item of cart){
+    const product = state.products.find(p=>p.id===item.productId);
+    if(product && num(product.stock)<num(item.qty)){
+      return {ok:false,message:`Stok produk ${product.name} tidak cukup.`};
+    }
+    const recipe = state.recipes.find(r=>r.productId===item.productId);
+    if(recipe){
+      for(const line of recipe.lines){
+        const ingredient = state.ingredients.find(i=>i.id===line.ingredientId);
+        const needed = num(line.qty)*num(item.qty)/Math.max(1,num(recipe.yieldQty));
+        if(ingredient && num(ingredient.stock)<needed){
+          return {ok:false,message:`Stok bahan ${ingredient.name} tidak cukup untuk transaksi ini.`};
+        }
+      }
+    }
+  }
+  return {ok:true,message:"Stok tersedia"};
+}
+function reduceStockForOrder(order){
+  order.items.forEach(it=>{
+    const p = state.products.find(x=>x.id===it.productId);
+    if(p) p.stock = Math.max(0, num(p.stock)-num(it.qty));
+    const recipe = state.recipes.find(r=>r.productId===it.productId);
+    if(recipe){
+      recipe.lines.forEach(line=>{
+        const ing = state.ingredients.find(x=>x.id===line.ingredientId);
+        if(ing) ing.stock = Math.max(0, num(ing.stock)-num(line.qty)*num(it.qty)/Math.max(1,num(recipe.yieldQty)));
+      });
+    }
+  });
+}
+function restoreStockForOrder(order){
+  order.items.forEach(it=>{
+    const p = state.products.find(x=>x.id===it.productId);
+    if(p) p.stock = num(p.stock)+num(it.qty);
+    const recipe = state.recipes.find(r=>r.productId===it.productId);
+    if(recipe){
+      recipe.lines.forEach(line=>{
+        const ing = state.ingredients.find(x=>x.id===line.ingredientId);
+        if(ing) ing.stock = num(ing.stock)+num(line.qty)*num(it.qty)/Math.max(1,num(recipe.yieldQty));
+      });
+    }
+  });
+}
+function receiptWidth(){
+  return String(state.settings.receiptPaper || "58") === "80" ? 42 : 32;
+}
+function receiptLine(width=receiptWidth(), char="-"){
+  return char.repeat(width);
+}
+function receiptCenter(text, width=receiptWidth()){
+  const s = String(text ?? "").trim();
+  if(s.length >= width) return s.slice(0,width);
+  const left = Math.floor((width - s.length) / 2);
+  return " ".repeat(left) + s;
+}
+function receiptPair(left, right, width=receiptWidth()){
+  left = String(left ?? "");
+  right = String(right ?? "");
+  const space = width - left.length - right.length;
+  if(space >= 1) return left + " ".repeat(space) + right;
+  return left.slice(0, Math.max(0,width-right.length-1)) + " " + right.slice(-Math.max(0,width-left.length-1));
+}
+function receiptWrap(text, width=receiptWidth()){
+  const words = String(text ?? "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  words.forEach(word=>{
+    if(!line) line = word;
+    else if((line + " " + word).length <= width) line += " " + word;
+    else { lines.push(line); line = word; }
+  });
+  if(line) lines.push(line);
+  return lines.length ? lines : [""];
+}
+function receiptItemLines(item, width=receiptWidth()){
+  const total = num(item.qty) * num(item.price);
+  const nameLines = receiptWrap(item.name, width);
+  const qty = `${fmt.format(item.qty)} x ${rupiah(item.price).replace("Rp ","")}`;
+  const amount = rupiah(total).replace("Rp ","");
+  return [
+    ...nameLines,
+    receiptPair(`  ${qty}`, amount, width)
+  ];
+}
+function receiptText(order){
+  const s = state.settings;
+  const c = calcOrder(order);
+  const width = receiptWidth();
+  const line = receiptLine(width);
+  const thick = receiptLine(width, "=");
+  const paid = num(order.paid);
+  const change = Math.max(0, paid - c.total);
+  const lines = [
+    receiptCenter(String(s.businessName || "Sugar Butters").toUpperCase(), width),
+    receiptCenter(s.outletName || "Main Outlet", width),
+    ...receiptWrap(s.address || "-", width).map(x=>receiptCenter(x,width)),
+    receiptCenter(`WA ${s.phone || "-"}`, width),
+    s.receiptHeader ? receiptCenter(s.receiptHeader, width) : "",
+    line,
+    receiptPair("No. Order", order.orderNo, width),
+    receiptPair("Tanggal", `${order.date} ${order.time||""}`.trim(), width),
+    receiptPair("Kasir", order.cashier || s.cashierLabel || "Kasir", width),
+    receiptPair("Customer", order.customerName || "-", width),
+    receiptPair("Channel", order.channel || "-", width),
+    receiptPair("Payment", order.paymentMethod || "-", width),
+    line,
+    ...order.items.flatMap(it=>receiptItemLines(it, width)),
+    line,
+    receiptPair("Subtotal", rupiah(c.subtotal), width),
+    order.promoName ? receiptPair("Promo", order.promoName, width) : "",
+    c.discount ? receiptPair("Diskon", `-${rupiah(c.discount)}`, width) : "",
+    c.service ? receiptPair("Service", rupiah(c.service), width) : "",
+    c.tax ? receiptPair("Pajak", rupiah(c.tax), width) : "",
+    thick,
+    receiptPair("TOTAL", rupiah(c.total), width),
+    thick,
+    receiptPair("Bayar", rupiah(paid), width),
+    receiptPair("Kembali", rupiah(change), width),
+    receiptPair("Status Bayar", order.paymentStatus || (paid>=c.total?"Lunas":"Belum Bayar"), width),
+    line,
+    ...receiptWrap(s.receiptFooter || "Terima kasih", width).map(x=>receiptCenter(x,width)),
+    ...(s.receiptNote ? receiptWrap(s.receiptNote, width).map(x=>receiptCenter(x,width)) : []),
+    s.instagram ? receiptCenter(`IG ${s.instagram}`, width) : "",
+    receiptCenter("Powered by Sugar Butters POS", width)
+  ];
+  return lines.filter(x=>x !== "").join("\n");
+}
+function waText(order){
+  const c = calcOrder(order);
+  const itemText = order.items.map((it,i)=>`${i+1}. ${it.name} (${it.qty} x ${rupiah(it.price)}) = ${rupiah(num(it.qty)*num(it.price))}`).join("\n");
+  return `${state.settings.waOpening}
+
+*${state.settings.businessName}*
+No Order: *${order.orderNo}*
+Tanggal: ${order.date} ${order.time||""}
+Customer: ${order.customerName||"-"}
+Channel: ${order.channel}
+Pembayaran: ${order.paymentMethod}
+
+*Detail Pesanan*
+${itemText}
+
+Subtotal: ${rupiah(c.subtotal)}
+${order.promoName ? `Promo: ${order.promoName}\n` : ""}Diskon: -${rupiah(c.discount)}
+Service: ${rupiah(c.service)}
+Pajak: ${rupiah(c.tax)}
+*TOTAL: ${rupiah(c.total)}*
+Bayar: ${rupiah(order.paid)}
+Status: ${order.paymentStatus || (num(order.paid)>=c.total?"Lunas":"Belum Bayar")}
+
+${state.settings.waClosing}`;
+}
+function openWhatsApp(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  if(!order){return;}
+  const phone = cleanPhone(order.phone || state.settings.phone);
+  if(!phone){ toast("Nomor WhatsApp belum diisi."); return; }
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(waText(order))}`,"_blank");
+}
+function openReceipt(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  if(!order) return;
+  openModal("Struk & WhatsApp", `
+    <div class="grid cols-2">
+      <div>
+        <div class="receipt-meta">
+          <span class="badge good">Thermal ${state.settings.receiptPaper || "58"}mm</span>
+          <span class="badge">Format POS rapi</span>
+          <span class="badge">Order ${escapeHtml(order.orderNo)}</span>
+        </div>
+        <div id="printArea" class="receipt-preview paper-${escapeHtml(state.settings.receiptPaper || "58")}">${escapeHtml(receiptText(order))}</div>
+        <div class="receipt-actions">
+          <button class="btn primary" onclick="printReceipt('${order.id}')">Print Struk</button>
+          <button class="btn good" onclick="printBluetoothReceipt('${order.id}')">Print Bluetooth</button>
+          <button class="btn" onclick="downloadReceiptPNG('${order.id}')">Download PNG</button>
+          <button class="btn" onclick="downloadReceiptPDF('${order.id}')">Download PDF</button>
+          <button class="btn" onclick="showBluetoothHelp('${order.id}')">Panduan Printer</button>
+        </div>
+        <p class="muted receipt-tip">Untuk bluetooth paling stabil: pairing printer ke perangkat dulu, lalu pilih printer bluetooth di dialog print.</p>
+      </div>
+      <div>
+        <h3>Preview Pesan WhatsApp</h3>
+        <div class="wa-box">${escapeHtml(waText(order))}</div>
+        <div class="receipt-actions">
+          <button class="btn good" onclick="openWhatsApp('${order.id}')">Buka WhatsApp</button>
+          <button class="btn" onclick="copyWAText('${order.id}')">Copy Pesan</button>
+        </div>
+        <p class="muted">Format WA otomatis mengikuti detail struk. Nomor 08 akan otomatis diubah ke format 62.</p>
+      </div>
+    </div>
+  `);
+}
+function receiptPaperSize(){
+  return String(state.settings.receiptPaper || "58") === "80" ? {mm:80, pt:226, px:760, font:18} : {mm:58, pt:165, px:560, font:18};
+}
+function printReceipt(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  if(!order) return;
+  const paper = receiptPaperSize();
+  const area = document.getElementById("printArea");
+  const copies = Math.max(1, Math.min(3, num(state.settings.receiptCopies) || 1));
+  if(area) area.textContent = Array.from({length:copies},()=>receiptText(order)).join("\n\n");
+  let style = document.getElementById("dynamicPrintStyle");
+  if(!style){
+    style = document.createElement("style");
+    style.id = "dynamicPrintStyle";
+    document.head.appendChild(style);
+  }
+  style.textContent = `@page{size:${paper.mm}mm auto;margin:0}@media print{#printArea{width:${paper.mm}mm!important}}`;
+  document.body.dataset.receiptPaper = String(paper.mm);
+  window.print();
+}
+function showBluetoothHelp(orderId="", errorMsg=""){
+  openModal("Panduan Cetak Bluetooth", `
+    <div class="card" style="box-shadow:none">
+      ${errorMsg ? `<p class="badge bad">Bluetooth direct belum berhasil: ${escapeHtml(errorMsg)}</p>` : ""}
+      <h3>Mode paling stabil untuk printer thermal bluetooth</h3>
+      <div class="help-list">
+        <div class="help-step"><div class="no">1</div><div><b>Pairing printer</b><p class="muted">Nyalakan printer, sambungkan dulu dari Bluetooth Windows/Android/iPad. Jika diminta PIN, biasanya 0000 atau 1234.</p></div></div>
+        <div class="help-step"><div class="no">2</div><div><b>Klik Print Struk</b><p class="muted">Pilih printer bluetooth yang sudah terpasang. Pilih ukuran kertas 58mm atau 80mm sesuai setting struk.</p></div></div>
+        <div class="help-step"><div class="no">3</div><div><b>Atur print</b><p class="muted">Margin none/minimum, scale 100%, header-footer browser dimatikan agar hasil seperti struk kasir.</p></div></div>
+      </div>
+      <p class="muted">Cetak bluetooth direct dari browser hanya berjalan di perangkat/browser tertentu dan biasanya butuh localhost/HTTPS. Karena aplikasi ini lokal, mode pilihan printer di dialog print adalah yang paling aman.</p>
+      <div class="receipt-actions">
+        ${orderId ? `<button class="btn primary" onclick="printReceipt('${orderId}')">Print via Dialog Printer</button>` : ""}
+      </div>
+    </div>
+  `);
+}
+function escposPayload(order){
+  const text = receiptText(order);
+  return "\x1b@\x1b!\x00" + text + "\n\n\n\x1dV\x00";
+}
+async function printBluetoothReceipt(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  if(!order) return;
+  if(!navigator.bluetooth){
+    showBluetoothHelp(orderId, "Browser ini belum mendukung Web Bluetooth.");
+    return;
+  }
+  if(location.protocol === "file:"){
+    showBluetoothHelp(orderId, "File lokal biasanya tidak boleh mengakses Bluetooth direct. Gunakan print dialog atau buka via localhost.");
+    return;
+  }
+  try{
+    const serviceIds = [
+      "000018f0-0000-1000-8000-00805f9b34fb",
+      "0000ff00-0000-1000-8000-00805f9b34fb",
+      "49535343-fe7d-4ae5-8fa9-9fafd205e455"
+    ];
+    const device = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:serviceIds});
+    const server = await device.gatt.connect();
+    const services = await server.getPrimaryServices();
+    let writer = null;
+    for(const service of services){
+      const chars = await service.getCharacteristics();
+      writer = chars.find(c=>c.properties.write || c.properties.writeWithoutResponse);
+      if(writer) break;
+    }
+    if(!writer) throw new Error("Karakteristik printer untuk menulis data tidak ditemukan.");
+    const bytes = new TextEncoder().encode(escposPayload(order));
+    for(let i=0;i<bytes.length;i+=180){
+      const chunk = bytes.slice(i,i+180);
+      if(writer.properties.writeWithoutResponse) await writer.writeValueWithoutResponse(chunk);
+      else await writer.writeValue(chunk);
+    }
+    toast("Struk dikirim ke printer bluetooth.");
+  }catch(err){
+    showBluetoothHelp(orderId, err.message || "Koneksi dibatalkan.");
+  }
+}
+function copyWAText(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  const text = waText(order);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast("Pesan WA berhasil dicopy.")).catch(()=>fallbackCopy(text));
+  }else{
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); toast("Pesan WA berhasil dicopy."); }
+  catch(e){ toast("Copy manual: blok teks WA lalu salin."); }
+  ta.remove();
+}
+function downloadReceiptPNG(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  const text = receiptText(order).split("\n");
+  const canvas = document.createElement("canvas");
+  const paper = receiptPaperSize();
+  const width = paper.px, lineH = 22, pad = 24;
+  canvas.width = width;
+  canvas.height = pad*2 + text.length*lineH;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#111111";
+  ctx.font = "18px Courier New";
+  text.forEach((line,i)=>ctx.fillText(line, pad, pad + (i+1)*lineH));
+  const a = document.createElement("a");
+  a.download = `${order.orderNo}-struk.png`;
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+}
+function downloadReceiptPDF(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  const lines = receiptText(order).split("\n").map(safePdfLine);
+  const objects = [];
+  const add = s => { objects.push(s); return objects.length; };
+  const paper = receiptPaperSize();
+  const pageW = paper.pt, pageH = Math.max(420, 40 + lines.length*13);
+  const content = `BT /F1 9 Tf 14 ${pageH-24} Td ${lines.map((l,i)=>`${i? "0 -13 Td ":""}(${l}) Tj`).join(" ")} ET`;
+  const fontId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>");
+  const contentId = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const pageId = add(`<< /Type /Page /Parent 0 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+  const pagesId = add(`<< /Type /Pages /Kids [${pageId} 0 R] /Count 1 >>`);
+  objects[pageId-1] = objects[pageId-1].replace("/Parent 0 0 R", `/Parent ${pagesId} 0 R`);
+  const catalogId = add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  let pdf = "%PDF-1.4\n";
+  const xref = [0];
+  objects.forEach((o,i)=>{ xref.push(pdf.length); pdf += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const start = pdf.length;
+  pdf += `xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;
+  xref.slice(1).forEach(off => pdf += String(off).padStart(10,"0")+" 00000 n \n");
+  pdf += `trailer << /Size ${objects.length+1} /Root ${catalogId} 0 R >>\nstartxref\n${start}\n%%EOF`;
+  const bytes = new Uint8Array(pdf.length);
+  for(let i=0;i<pdf.length;i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+  const blob = new Blob([bytes],{type:"application/pdf"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${order.orderNo}-struk.pdf`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function viewOrders(){
+  const orders = state.orders;
+  return `
+    <div class="card">
+      <div class="toolbar">
+        <div class="left"><input id="orderSearch" class="search" placeholder="Cari order/customer/channel..." oninput="filterTable('orderSearch','ordersTable')"/></div>
+        <div class="right"><button class="btn" onclick="exportOrdersCSV()">Export CSV</button></div>
+      </div>
+      <div class="table-wrap">
+        <table id="ordersTable">
+          <thead><tr><th>No Order</th><th>Tanggal</th><th>Customer</th><th>Channel</th><th>Payment</th><th class="num">Total</th><th>Status Bayar</th><th>Status Order</th><th>Aksi</th></tr></thead>
+          <tbody>${orders.map(o=>{
+            const c = calcOrder(o);
+            return `<tr>
+              <td><b>${escapeHtml(o.orderNo)}</b></td><td>${o.date} ${o.time||""}</td><td>${escapeHtml(o.customerName||"-")}<br/><span class="muted">${escapeHtml(o.phone||"")}</span></td>
+              <td>${escapeHtml(o.channel)}</td><td>${escapeHtml(o.paymentMethod)}</td><td class="num">${rupiah(c.total)}</td>
+              <td><span class="badge ${o.paymentStatus==="Lunas"?"good":o.paymentStatus==="Sebagian"?"warn":"bad"}">${escapeHtml(o.paymentStatus||"Belum Bayar")}</span></td>
+              <td><span class="badge ${o.status==="Cancelled"?"bad":"good"}">${escapeHtml(o.status)}</span></td>
+              <td class="inline-actions">
+                <button class="btn small" onclick="openReceipt('${o.id}')">Struk</button>
+                <button class="btn small good" onclick="openWhatsApp('${o.id}')">WA</button>
+                ${o.status!=="Cancelled" ? `<button class="btn small danger-soft" onclick="cancelOrder('${o.id}')">Cancel</button>` : ""}
+              </td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+function cancelOrder(id){
+  const o = state.orders.find(x=>x.id===id);
+  if(!o || o.status==="Cancelled") return;
+  if(!confirm(`Cancel order ${o.orderNo}? Stok akan dikembalikan.`)) return;
+  restoreStockForOrder(o);
+  o.status = "Cancelled";
+  saveState(); logActivity(`Order ${o.orderNo} dibatalkan`);
+  renderView("orders");
+}
+function exportOrdersCSV(){
+  const rows = [["No Order","Tanggal","Customer","Phone","Channel","Payment","Subtotal","Discount","Tax","Service","Total","Status","Promo","Status Bayar","Bayar"]];
+  state.orders.forEach(o=>{ const c=calcOrder(o); rows.push([o.orderNo,o.date,o.customerName,o.phone,o.channel,o.paymentMethod,c.subtotal,c.discount,c.tax,c.service,c.total,o.status,o.promoName||"",o.paymentStatus||"",num(o.paid)]); });
+  download("orders-sugar-butters.csv", toCSV(rows), "text/csv");
+}
+function filterTable(inputId, tableId){
+  const q = document.getElementById(inputId).value.toLowerCase();
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr => tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none");
+}
+
+function uniqueOptions(defaults, values=[]){
+  return [...new Set([...defaults,...values].map(x=>String(x||"").trim()).filter(Boolean))];
+}
+function optionHtml(values, selected=""){
+  return values.map(value=>`<option value="${escapeHtml(value)}" ${String(value)===String(selected)?"selected":""}>${escapeHtml(value)}</option>`).join("");
+}
+function productCategories(){ return uniqueOptions(DEFAULT_PRODUCT_CATEGORIES, state.products.map(p=>p.category)); }
+function productVariants(){ return uniqueOptions(DEFAULT_VARIANTS, state.products.map(p=>p.variant)); }
+function ingredientUnits(){ return uniqueOptions(DEFAULT_UNITS, state.ingredients.map(i=>i.unit)); }
+function salesChannels(){ return uniqueOptions(DEFAULT_CHANNELS, state.orders.map(o=>o.channel)); }
+function paymentMethods(){ return uniqueOptions(DEFAULT_PAYMENTS, [...state.orders.map(o=>o.paymentMethod),...state.purchases.map(p=>p.paymentMethod),...state.expenses.map(e=>e.paymentMethod)]); }
+function expenseCategories(){ return uniqueOptions(DEFAULT_EXPENSE_CATEGORIES, state.expenses.map(e=>e.category)); }
+function slugCode(value){
+  return String(value||"").toUpperCase().replace(/[^A-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,8);
+}
+function nextProductSku(category="PRD"){
+  const prefix = slugCode(state.settings.skuPrefix || state.settings.orderPrefix || "SB") || "SB";
+  const cat = slugCode(category).slice(0,3) || "PRD";
+  const used = new Set(state.products.map(p=>String(p.sku||"").toUpperCase()));
+  let no = state.products.length + 1, sku;
+  do{ sku = `${prefix}-${cat}-${String(no++).padStart(3,"0")}`; }while(used.has(sku));
+  return sku;
+}
+function updateAutoProductSku(){
+  const sku = document.getElementById("pSku");
+  if(!sku || sku.dataset.manual==="true") return;
+  sku.value = nextProductSku(val("pCategory"));
+}
+function markSkuManual(){ const sku=document.getElementById("pSku"); if(sku) sku.dataset.manual="true"; }
+function updateAutoMinimum(stockId,minId){
+  const min=document.getElementById(minId);
+  if(!min || min.dataset.manual==="true") return;
+  min.value=Math.max(0,Math.ceil(num(val(stockId))*0.2));
+}
+function markMinimumManual(id){ const el=document.getElementById(id); if(el) el.dataset.manual="true"; }
+function activePromos(){
+  const today = todayISO();
+  return state.promos.filter(p=>p.active!==false && (!p.start || p.start<=today) && (!p.end || p.end>=today));
+}
+function promoDiscount(promo, subtotal){
+  if(!promo) return 0;
+  return promo.type==="percent" ? Math.round(subtotal*num(promo.value)/100) : Math.min(subtotal,num(promo.value));
+}
+
+function viewProducts(){
+  return `
+    ${unitCostWorkflow("products")}
+    <div class="card">
+      <div class="toolbar">
+        <div class="left"><input id="productSearch" class="search" placeholder="Cari produk/SKU..." oninput="filterTable('productSearch','productsTable')"/></div>
+        <div class="right"><button class="btn primary" onclick="openProductForm()">+ Tambah Produk</button></div>
+      </div>
+      <div class="table-wrap">
+      <table id="productsTable"><thead><tr><th>Produk</th><th>SKU</th><th>Kategori</th><th>Varian</th><th class="num">HPP</th><th class="num">Harga</th><th class="num">Stok</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>${state.products.map(p=>`<tr>
+        <td><b>${escapeHtml(p.name)}</b></td><td>${escapeHtml(p.sku)}</td><td>${escapeHtml(p.category)}</td><td>${escapeHtml(p.variant||"")}</td>
+        <td class="num">${rupiah(p.cost)}</td><td class="num">${rupiah(p.price)}</td><td class="num">${fmt.format(p.stock)} pcs</td>
+        <td><span class="badge ${p.active?"good":"bad"}">${p.active?"Aktif":"Nonaktif"}</span></td>
+        <td class="inline-actions"><button class="btn small" onclick="openProductForm('${p.id}')">Edit</button><button class="btn small danger-soft" onclick="deleteProduct('${p.id}')">Hapus</button></td>
+      </tr>`).join("")}</tbody></table></div>
+    </div>
+  `;
+}
+function imageInputHandler(input, targetId){
+  const f = input.files?.[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e => document.getElementById(targetId).value = e.target.result;
+  reader.readAsDataURL(f);
+}
+function openProductForm(id=""){
+  const p = state.products.find(x=>x.id===id) || {name:"",sku:"",variant:"",category:"Cookies",price:0,cost:0,stock:0,minStock:0,active:true,image:""};
+  const hasRecipe = !!state.recipes.find(r=>r.productId===p.id);
+  openModal(id?"Edit Produk":"Tambah Produk", `
+    <div class="form-grid">
+      <div><label>Nama Produk</label><input id="pName" value="${escapeHtml(p.name)}"/></div>
+      <div><label>SKU Otomatis</label><input id="pSku" value="${escapeHtml(p.sku || nextProductSku(p.category))}" oninput="markSkuManual()"/><span class="muted">Terisi otomatis, tetap dapat diedit.</span></div>
+      <div><label>Kategori</label><input id="pCategory" list="productCategoryOptions" value="${escapeHtml(p.category)}" oninput="updateAutoProductSku()"/><datalist id="productCategoryOptions">${optionHtml(productCategories(),p.category)}</datalist></div>
+      <div><label>Varian / Satuan Jual</label><input id="pVariant" list="productVariantOptions" value="${escapeHtml(p.variant||"")}"/><datalist id="productVariantOptions">${optionHtml(productVariants(),p.variant)}</datalist></div>
+      <div><label>HPP per Satuan</label><input id="pCost" type="number" value="${num(p.cost)}" ${hasRecipe?"readonly":""}/><span class="muted">${hasRecipe?"Otomatis dari resep.":"Bisa diisi manual sebelum resep dibuat."}</span></div>
+      <div><label>Harga Jual per Satuan</label><input id="pPrice" type="number" value="${num(p.price)}"/><span class="muted">Bisa diterapkan dari rekomendasi Resep & HPP.</span></div>
+      <div><label>Stok Produk Jadi</label><input id="pStock" type="number" min="0" value="${num(p.stock)}" oninput="updateAutoMinimum('pStock','pMin')"/></div>
+      <div><label>Minimal Stok</label><input id="pMin" type="number" min="0" value="${num(p.minStock)}" oninput="markMinimumManual('pMin')"/><span class="muted">Default otomatis 20% dari stok, dapat diedit.</span></div>
+      <div><label>Status</label><select id="pActive"><option value="true" ${p.active?"selected":""}>Aktif</option><option value="false" ${!p.active?"selected":""}>Nonaktif</option></select></div>
+      <div><label>Upload Gambar Produk</label><input type="file" accept="image/*" onchange="imageInputHandler(this,'pImage')"/></div>
+      <div class="full"><label>Data Gambar</label><textarea id="pImage" placeholder="Otomatis terisi setelah upload">${escapeHtml(p.image||"")}</textarea></div>
+    </div>
+    <div class="receipt-actions"><button class="btn primary" onclick="saveProduct('${id}')">Simpan Produk</button></div>
+  `);
+}
+function saveProduct(id){
+  const data = {
+    name:document.getElementById("pName").value.trim(),
+    sku:document.getElementById("pSku").value.trim() || nextProductSku(document.getElementById("pCategory").value),
+    category:document.getElementById("pCategory").value.trim(),
+    variant:document.getElementById("pVariant").value.trim(),
+    cost:num(document.getElementById("pCost").value),
+    price:num(document.getElementById("pPrice").value),
+    stock:num(document.getElementById("pStock").value),
+    minStock:num(document.getElementById("pMin").value),
+    active:document.getElementById("pActive").value==="true",
+    image:document.getElementById("pImage").value.trim()
+  };
+  if(!data.name){ toast("Nama produk wajib diisi."); return; }
+  if(id){ Object.assign(state.products.find(x=>x.id===id), data); }
+  else state.products.push({id:uid("prd_"),...data});
+  saveState(); logActivity(`Produk ${data.name} disimpan`); closeModal(); renderView("products");
+}
+function deleteProduct(id){
+  const p = state.products.find(x=>x.id===id);
+  if(!p) return;
+  if(!confirm(`Hapus produk ${p.name}?`)) return;
+  state.products = state.products.filter(x=>x.id!==id);
+  saveState(); renderView("products");
+}
+
+function unitCostWorkflow(active=""){
+  const steps = [
+    ["suppliers","1","Supplier","Daftarkan pemasok bahan"],
+    ["inventory","2","Bahan & Satuan","Gunakan satuan dasar: gr, ml, atau pcs"],
+    ["purchases","3","Pembelian","Harga per satuan dan average cost dihitung"],
+    ["products","4","Master Produk","Buat nama, SKU, varian, dan satuan jual"],
+    ["recipes","5","Resep Batch","Masukkan bahan, biaya batch, dan jumlah hasil"],
+    ["recipes","6","HPP Satuan","Dihitung otomatis dari total batch ÷ hasil"],
+    ["products","7","Harga Jual","Terapkan rekomendasi harga ke produk"]
+  ];
+  return `<div class="card workflow-card">
+    <div class="toolbar"><div class="left"><div><h3>Alur Penginputan Sampai Harga Satuan Produk</h3><p class="muted">Ikuti urutan dari kiri ke kanan agar HPP dan harga satuan terbentuk dengan benar.</p></div></div></div>
+    <div class="workflow-steps">${steps.map(([view,no,title,desc])=>`
+      <button class="workflow-step ${active===view?"active":""}" onclick="renderView('${view}')">
+        <span class="workflow-no">${no}</span><span><b>${title}</b><small>${desc}</small></span>
+      </button>`).join("")}</div>
+    <div class="workflow-formula"><b>Rumus:</b> HPP satuan = (bahan batch + tenaga kerja + utilitas + biaya batch lain) ÷ jumlah hasil jadi + overhead satuan + kemasan satuan.</div>
+  </div>`;
+}
+
+function recipeCost(recipe){
+  const material = recipe.lines.reduce((s,l)=>{
+    const ing = state.ingredients.find(i=>i.id===l.ingredientId);
+    return s + num(l.qty) * num(ing?.avgCost);
+  },0);
+  const yieldQty = Math.max(1,num(recipe.yieldQty));
+  const batchExtra = num(recipe.laborBatch) + num(recipe.utilityBatch) + num(recipe.otherBatch);
+  const batchTotal = material + batchExtra;
+  const perYield = batchTotal / yieldQty;
+  const unitExtra = num(recipe.overhead) + num(recipe.packagingUnit);
+  const totalCost = perYield + unitExtra;
+  const suggested = Math.ceil(totalCost * (1 + num(recipe.margin)/100) / 500) * 500;
+  const profitUnit = suggested - totalCost;
+  return {material, batchExtra, batchTotal, yieldQty, perYield, unitExtra, totalCost, suggested, profitUnit};
+}
+function currentRecipeFormData(){
+  const lines = [...document.querySelectorAll(".recipe-line")].map(row=>({
+    ingredientId:row.querySelector(".rIng")?.value || "",
+    qty:num(row.querySelector(".rQty")?.value)
+  })).filter(x=>x.ingredientId && x.qty>0);
+  return {
+    productId:val("rProduct"),
+    yieldQty:Math.max(1,num(val("rYield"))),
+    laborBatch:num(val("rLaborBatch")),
+    utilityBatch:num(val("rUtilityBatch")),
+    otherBatch:num(val("rOtherBatch")),
+    overhead:num(val("rOverhead")),
+    packagingUnit:num(val("rPackagingUnit")),
+    margin:num(val("rMargin")),
+    lines
+  };
+}
+function recipePreviewHtml(recipe){
+  const c = recipeCost(recipe);
+  return `<div class="card recipe-preview-card" style="box-shadow:none">
+    <h3>Hasil Perhitungan Otomatis</h3>
+    <div class="grid cols-4">
+      <div class="kpi"><span class="label">Bahan per Batch</span><span class="value">${rupiah(c.material)}</span></div>
+      <div class="kpi"><span class="label">Total Biaya Batch</span><span class="value">${rupiah(c.batchTotal)}</span><span class="sub">untuk ${fmt.format(c.yieldQty)} satuan</span></div>
+      <div class="kpi"><span class="label">HPP per Satuan</span><span class="value">${rupiah(c.totalCost)}</span></div>
+      <div class="kpi"><span class="label">Harga Jual per Satuan</span><span class="value">${rupiah(c.suggested)}</span><span class="sub">estimasi laba ${rupiah(c.profitUnit)}</span></div>
+    </div>
+  </div>`;
+}
+function syncAllRecipeUnitCosts(){
+  let changed = 0;
+  state.recipes.forEach(recipe=>{
+    const product = state.products.find(p=>p.id===recipe.productId);
+    if(!product) return;
+    const cost = recipeCost(recipe);
+    const nextCost = Math.round(cost.totalCost);
+    if(num(product.cost)!==nextCost){ product.cost=nextCost; changed++; }
+    if(state.settings.autoApplyRecipePrice && num(product.price)!==num(cost.suggested)){
+      product.price=cost.suggested;
+      changed++;
+    }
+  });
+  return changed;
+}
+function syncAutomaticData(){
+  let changed = 0;
+  state.ingredients.forEach(ingredient=>{
+    const latest = state.purchases.find(p=>p.ingredientId===ingredient.id && num(p.newAvgCost)>0);
+    if(latest && Math.abs(num(ingredient.avgCost)-num(latest.newAvgCost))>0.0001){
+      ingredient.avgCost=num(latest.newAvgCost);
+      changed++;
+    }
+  });
+  state.products.forEach(product=>{
+    if(!String(product.sku||"").trim()){
+      product.sku=nextProductSku(product.category);
+      changed++;
+    }
+  });
+  changed += syncAllRecipeUnitCosts();
+  cart.forEach(item=>{
+    const product=state.products.find(p=>p.id===item.productId);
+    if(product && (num(item.cost)!==num(product.cost) || num(item.price)!==num(product.price))){
+      item.cost=num(product.cost);
+      item.price=num(product.price);
+      changed++;
+    }
+  });
+  state.orders.forEach(order=>{
+    if(order.status==="Cancelled") return;
+    const total=calcOrder(order).total;
+    const next=num(order.paid)>=total?"Lunas":num(order.paid)>0?"Sebagian":"Belum Bayar";
+    if(order.paymentStatus!==next){ order.paymentStatus=next; changed++; }
+  });
+  const prefix = String(state.settings.orderPrefix||"SB");
+  const maxOrder = state.orders.reduce((max,order)=>{
+    const match=String(order.orderNo||"").match(new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}-\\d{4}-(\\d+)$`));
+    return Math.max(max,match?num(match[1]):0);
+  },0);
+  if(num(state.settings.nextOrderNo)<=maxOrder){
+    state.settings.nextOrderNo=maxOrder+1;
+    changed++;
+  }
+  return changed;
+}
+function runAutomaticSync(showMessage=true){
+  const changed=syncAutomaticData();
+  saveState();
+  if(currentView && document.getElementById("view")) renderView(currentView);
+  if(showMessage) toast(changed ? `${changed} data berhasil dihitung dan disinkronkan otomatis.` : "Semua perhitungan sudah sinkron.");
+}
+function updateRecipePreview(){
+  const el = document.getElementById("recipePreview");
+  if(el) el.innerHTML = recipePreviewHtml(currentRecipeFormData());
+}
+function viewRecipes(){
+  return `
+    ${unitCostWorkflow("recipes")}
+    <div class="card">
+      <div class="toolbar">
+        <div class="left"><p class="muted">HPP satuan = (bahan batch + tenaga kerja + utilitas + biaya batch lain) ÷ jumlah jadi + overhead satuan + kemasan satuan.</p></div>
+        <div class="right"><button class="btn primary" onclick="openRecipeForm()">+ Tambah Resep</button></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Produk</th><th>Komposisi Batch</th><th class="num">Bahan Batch</th><th class="num">Biaya Batch</th><th class="num">HPP/Satuan</th><th class="num">Harga/Satuan</th><th>Aksi</th></tr></thead>
+      <tbody>${state.recipes.map(r=>{
+        const p = state.products.find(x=>x.id===r.productId);
+        const c = recipeCost(r);
+        const lines = r.lines.map(l=>`${escapeHtml(state.ingredients.find(i=>i.id===l.ingredientId)?.name||"-")} ${fmt.format(l.qty)}`).join("<br/>");
+        return `<tr><td><b>${escapeHtml(p?.name||"Produk tidak ditemukan")}</b><br/><span class="muted">Hasil: ${fmt.format(c.yieldQty)} satuan</span></td><td>${lines}</td><td class="num">${rupiah(c.material)}</td><td class="num">${rupiah(c.batchTotal)}</td><td class="num"><b>${rupiah(c.totalCost)}</b><br/><span class="muted">per satuan</span></td><td class="num"><b>${rupiah(c.suggested)}</b><br/><span class="muted">laba ${rupiah(c.profitUnit)}</span></td><td class="inline-actions"><button class="btn small" onclick="openRecipeForm('${r.id}')">Edit</button><button class="btn small good" onclick="applyRecipePrice('${r.id}')">Terapkan ke Produk</button><button class="btn small danger-soft" onclick="deleteRecipe('${r.id}')">Hapus</button></td></tr>`;
+      }).join("")}</tbody></table></div>
+    </div>
+  `;
+}
+function recipeLinesHtml(lines=[]){
+  const opts = state.ingredients.map(i=>`<option value="${i.id}">${escapeHtml(i.name)} (${i.unit}) · ${rupiah(i.avgCost)}/${i.unit}</option>`).join("");
+  return `<div id="recipeLines" class="grid">${lines.map((l,idx)=>`
+    <div class="grid cols-3 recipe-line">
+      <div><label>Bahan</label><select class="rIng" onchange="updateRecipePreview()">${opts.replace(`value="${l.ingredientId}"`, `value="${l.ingredientId}" selected`)}</select></div>
+      <div><label>Qty Pakai per Batch</label><input class="rQty" type="number" min="0" value="${num(l.qty)}" oninput="updateRecipePreview()"/></div>
+      <div style="display:flex;align-items:end"><button class="btn danger-soft full" onclick="this.closest('.recipe-line').remove();updateRecipePreview()">Hapus</button></div>
+    </div>`).join("")}</div>`;
+}
+function addRecipeLine(){
+  const opts = state.ingredients.map(i=>`<option value="${i.id}">${escapeHtml(i.name)} (${i.unit}) · ${rupiah(i.avgCost)}/${i.unit}</option>`).join("");
+  const wrap = document.getElementById("recipeLines");
+  wrap.insertAdjacentHTML("beforeend", `<div class="grid cols-3 recipe-line">
+    <div><label>Bahan</label><select class="rIng" onchange="updateRecipePreview()">${opts}</select></div>
+    <div><label>Qty Pakai per Batch</label><input class="rQty" type="number" min="0" value="1" oninput="updateRecipePreview()"/></div>
+    <div style="display:flex;align-items:end"><button class="btn danger-soft full" onclick="this.closest('.recipe-line').remove();updateRecipePreview()">Hapus</button></div>
+  </div>`);
+  updateRecipePreview();
+}
+function openRecipeForm(id=""){
+  if(!state.products.length){ toast("Buat Master Produk terlebih dahulu."); renderView("products"); return; }
+  if(!state.ingredients.length){ toast("Buat Bahan/Stok dan input pembelian terlebih dahulu."); renderView("inventory"); return; }
+  const availableProduct = state.products.find(p=>!state.recipes.some(r=>r.productId===p.id)) || state.products[0];
+  const r = state.recipes.find(x=>x.id===id) || {productId:availableProduct?.id,yieldQty:1,overhead:0,laborBatch:0,utilityBatch:0,otherBatch:0,packagingUnit:0,margin:40,lines:[]};
+  openModal(id?"Edit Resep & HPP":"Tambah Resep & HPP", `
+    <div class="form-grid">
+      <div><label>Produk</label><select id="rProduct">${state.products.map(p=>`<option value="${p.id}" ${p.id===r.productId?"selected":""}>${escapeHtml(p.name)}</option>`).join("")}</select></div>
+      <div><label>Jumlah Hasil Jadi per Batch</label><input id="rYield" type="number" min="1" value="${num(r.yieldQty)}" oninput="updateRecipePreview()"/></div>
+      <div><label>Tenaga Kerja per Batch</label><input id="rLaborBatch" type="number" min="0" value="${num(r.laborBatch)}" oninput="updateRecipePreview()"/></div>
+      <div><label>Gas/Listrik/Utilitas per Batch</label><input id="rUtilityBatch" type="number" min="0" value="${num(r.utilityBatch)}" oninput="updateRecipePreview()"/></div>
+      <div><label>Biaya Lain per Batch</label><input id="rOtherBatch" type="number" min="0" value="${num(r.otherBatch)}" oninput="updateRecipePreview()"/></div>
+      <div><label>Overhead per Satuan</label><input id="rOverhead" type="number" min="0" value="${num(r.overhead)}" oninput="updateRecipePreview()"/></div>
+      <div><label>Kemasan per Satuan</label><input id="rPackagingUnit" type="number" min="0" value="${num(r.packagingUnit)}" oninput="updateRecipePreview()"/></div>
+      <div><label>Markup Harga Jual %</label><input id="rMargin" type="number" min="0" value="${num(r.margin)}" oninput="updateRecipePreview()"/></div>
+      <div class="full"><h3>Komposisi Bahan</h3>${recipeLinesHtml(r.lines)}<button class="btn" onclick="addRecipeLine()">+ Tambah Bahan</button></div>
+      <div class="full" id="recipePreview">${recipePreviewHtml(r)}</div>
+    </div>
+    <div class="receipt-actions"><button class="btn primary" onclick="saveRecipe('${id}')">Simpan Resep</button></div>
+  `);
+}
+function saveRecipe(id){
+  const lines = [...document.querySelectorAll(".recipe-line")].map(row=>({ingredientId:row.querySelector(".rIng").value, qty:num(row.querySelector(".rQty").value)})).filter(x=>x.ingredientId && x.qty>0);
+  const data = {
+    productId:val("rProduct"),
+    yieldQty:Math.max(1,num(val("rYield"))),
+    laborBatch:num(val("rLaborBatch")),
+    utilityBatch:num(val("rUtilityBatch")),
+    otherBatch:num(val("rOtherBatch")),
+    overhead:num(val("rOverhead")),
+    packagingUnit:num(val("rPackagingUnit")),
+    margin:num(val("rMargin")),
+    lines
+  };
+  if(!lines.length){ toast("Tambahkan minimal satu bahan pada resep."); return; }
+  const duplicate=state.recipes.find(r=>r.id!==id && r.productId===data.productId);
+  if(duplicate){ toast("Produk ini sudah memiliki resep. Edit resep yang sudah ada."); return; }
+  if(id) Object.assign(state.recipes.find(x=>x.id===id), data);
+  else state.recipes.push({id:uid("rcp_"),...data});
+  const recipe = id ? state.recipes.find(x=>x.id===id) : state.recipes[state.recipes.length-1];
+  const product = state.products.find(x=>x.id===data.productId);
+  if(product){
+    const cost = recipeCost(recipe);
+    product.cost = Math.round(cost.totalCost);
+    if(state.settings.autoApplyRecipePrice) product.price = cost.suggested;
+  }
+  saveState(); logActivity(`HPP satuan ${product?.name||"produk"} dihitung dari resep`); closeModal(); renderView("recipes");
+  toast(state.settings.autoApplyRecipePrice ? "Resep, HPP, dan harga jual produk diperbarui otomatis." : "Resep disimpan dan HPP satuan produk diperbarui.");
+}
+function applyRecipePrice(id){
+  const r = state.recipes.find(x=>x.id===id);
+  const p = state.products.find(x=>x.id===r.productId);
+  if(!r||!p) return;
+  const c = recipeCost(r);
+  p.cost = Math.round(c.totalCost);
+  p.price = c.suggested;
+  saveState(); logActivity(`Harga ${p.name} diupdate dari HPP`); renderView("recipes"); toast("HPP dan harga produk berhasil diupdate.");
+}
+function deleteRecipe(id){
+  if(!confirm("Hapus resep ini?")) return;
+  state.recipes = state.recipes.filter(x=>x.id!==id);
+  saveState(); renderView("recipes");
+}
+
+function viewInventory(){
+  return `
+    ${unitCostWorkflow("inventory")}
+    <div class="card">
+      <div class="toolbar">
+        <div class="left"><input id="ingSearch" class="search" placeholder="Cari bahan..." oninput="filterTable('ingSearch','ingTable')"/></div>
+        <div class="right"><button class="btn primary" onclick="openIngredientForm()">+ Tambah Bahan</button></div>
+      </div>
+      <div class="table-wrap"><table id="ingTable"><thead><tr><th>Bahan</th><th>Supplier</th><th class="num">Stok</th><th class="num">Min</th><th class="num">Harga Rata-rata</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>${state.ingredients.map(i=>{
+        const sup = state.suppliers.find(s=>s.id===i.supplierId);
+        return `<tr><td><b>${escapeHtml(i.name)}</b><br/><span class="muted">${escapeHtml(i.unit)}</span></td><td>${escapeHtml(sup?.name||"-")}</td><td class="num">${fmt.format(i.stock)} ${escapeHtml(i.unit)}</td><td class="num">${fmt.format(i.minStock)}</td><td class="num">${rupiah(i.avgCost)} / ${escapeHtml(i.unit)}</td><td><span class="badge ${num(i.stock)<=num(i.minStock)?"bad":"good"}">${num(i.stock)<=num(i.minStock)?"Restock":"Aman"}</span></td><td class="inline-actions"><button class="btn small" onclick="openIngredientForm('${i.id}')">Edit</button><button class="btn small danger-soft" onclick="deleteIngredient('${i.id}')">Hapus</button></td></tr>`;
+      }).join("")}</tbody></table></div>
+    </div>
+  `;
+}
+function openIngredientForm(id=""){
+  const i = state.ingredients.find(x=>x.id===id) || {name:"",unit:"gr",stock:0,minStock:0,avgCost:0,supplierId:""};
+  const hasPurchase = !!state.purchases.find(p=>p.ingredientId===i.id);
+  openModal(id?"Edit Bahan":"Tambah Bahan", `
+    <div class="form-grid">
+      <div><label>Nama Bahan</label><input id="iName" value="${escapeHtml(i.name)}"/></div>
+      <div><label>Satuan Dasar</label><input id="iUnit" list="ingredientUnitOptions" value="${escapeHtml(i.unit)}"/><datalist id="ingredientUnitOptions">${optionHtml(ingredientUnits(),i.unit)}</datalist></div>
+      <div><label>Stok Saat Ini</label><input id="iStock" type="number" min="0" value="${num(i.stock)}" oninput="updateAutoMinimum('iStock','iMin')"/></div>
+      <div><label>Minimal Stok</label><input id="iMin" type="number" min="0" value="${num(i.minStock)}" oninput="markMinimumManual('iMin')"/><span class="muted">Default otomatis 20% dari stok, dapat diedit.</span></div>
+      <div><label>Harga Rata-rata per Satuan</label><input id="iCost" type="number" value="${num(i.avgCost)}" ${hasPurchase?"readonly":""}/><span class="muted">${hasPurchase?"Dihitung otomatis dari riwayat pembelian.":"Isi harga awal, berikutnya dihitung otomatis."}</span></div>
+      <div><label>Supplier</label><select id="iSupplier"><option value="">-</option>${state.suppliers.map(s=>`<option value="${s.id}" ${s.id===i.supplierId?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
+    </div>
+    <div class="receipt-actions"><button class="btn primary" onclick="saveIngredient('${id}')">Simpan Bahan</button></div>
+  `);
+}
+function saveIngredient(id){
+  const data = {name:document.getElementById("iName").value.trim(),unit:document.getElementById("iUnit").value.trim(),stock:num(document.getElementById("iStock").value),minStock:num(document.getElementById("iMin").value),avgCost:num(document.getElementById("iCost").value),supplierId:document.getElementById("iSupplier").value};
+  if(!data.name){toast("Nama bahan wajib diisi."); return;}
+  if(id) Object.assign(state.ingredients.find(x=>x.id===id), data);
+  else state.ingredients.push({id:uid("ing_"),...data});
+  syncAllRecipeUnitCosts();
+  saveState(); closeModal(); renderView("inventory");
+}
+function deleteIngredient(id){
+  if(!confirm("Hapus bahan ini?")) return;
+  state.ingredients = state.ingredients.filter(x=>x.id!==id);
+  saveState(); renderView("inventory");
+}
+
+function viewPurchases(){
+  return `
+    ${unitCostWorkflow("purchases")}
+    <div class="card">
+      <div class="toolbar">
+        <div class="left"><p class="muted">Pembelian bahan otomatis menambah stok dan menghitung harga rata-rata baru.</p></div>
+        <div class="right"><button class="btn primary" onclick="openPurchaseForm()">+ Input Pembelian</button></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Bahan</th><th>Supplier</th><th class="num">Qty</th><th class="num">Harga/Satuan</th><th class="num">Average Baru</th><th class="num">Total</th><th>Payment</th></tr></thead>
+      <tbody>${state.purchases.map(p=>{
+        const ing = state.ingredients.find(i=>i.id===p.ingredientId), sup=state.suppliers.find(s=>s.id===p.supplierId);
+        return `<tr><td>${p.date}</td><td><b>${escapeHtml(ing?.name||"-")}</b></td><td>${escapeHtml(sup?.name||"-")}</td><td class="num">${fmt.format(p.qty)} ${escapeHtml(ing?.unit||"")}</td><td class="num">${rupiah(p.unitCost || num(p.total)/Math.max(1,num(p.qty)))}</td><td class="num">${rupiah(p.newAvgCost || ing?.avgCost)}</td><td class="num">${rupiah(p.total)}</td><td>${escapeHtml(p.paymentMethod)}</td></tr>`;
+      }).join("")}</tbody></table></div>
+    </div>
+  `;
+}
+function openPurchaseForm(){
+  if(!state.suppliers.length){ toast("Tambahkan Supplier terlebih dahulu."); renderView("suppliers"); return; }
+  if(!state.ingredients.length){ toast("Tambahkan Bahan/Stok terlebih dahulu."); renderView("inventory"); return; }
+  openModal("Input Pembelian Bahan", `
+    <div class="form-grid">
+      <div><label>Tanggal</label><input id="bDate" type="date" value="${todayISO()}"/></div>
+      <div><label>Bahan</label><select id="bIng" onchange="syncPurchaseSupplier();updatePurchasePreview()">${state.ingredients.map(i=>`<option value="${i.id}">${escapeHtml(i.name)} (${i.unit})</option>`).join("")}</select></div>
+      <div><label>Supplier</label><select id="bSupplier">${state.suppliers.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("")}</select></div>
+      <div><label>Metode Pembayaran</label><select id="bPay">${optionHtml(paymentMethods(),"Cash")}</select></div>
+      <div><label>Jumlah Kemasan Dibeli (opsional)</label><input id="bPackQty" type="number" min="0" value="1" oninput="calculatePurchaseBaseQty()"/></div>
+      <div><label>Isi per Kemasan (opsional)</label><input id="bContentQty" type="number" min="0" value="1" oninput="calculatePurchaseBaseQty()"/></div>
+      <div><label>Qty Beli dalam Satuan Dasar</label><input id="bQty" type="number" min="0" value="1" oninput="updatePurchasePreview()"/></div>
+      <div><label>Total Harga Pembelian</label><input id="bTotal" type="number" min="0" value="0" oninput="updatePurchasePreview()"/></div>
+      <div class="full" id="purchasePreview"></div>
+      <div class="full"><label>Catatan</label><textarea id="bNote"></textarea></div>
+    </div>
+    <div class="receipt-actions"><button class="btn primary" onclick="savePurchase()">Simpan Pembelian</button></div>
+  `);
+  syncPurchaseSupplier();
+  updatePurchasePreview();
+}
+function syncPurchaseSupplier(){
+  const ing = state.ingredients.find(i=>i.id===document.getElementById("bIng")?.value);
+  if(ing && document.getElementById("bSupplier")) document.getElementById("bSupplier").value = ing.supplierId || state.suppliers[0]?.id || "";
+}
+function calculatePurchaseBaseQty(){
+  const packQty = num(val("bPackQty")), contentQty = num(val("bContentQty"));
+  const qtyInput = document.getElementById("bQty");
+  if(qtyInput && packQty>0 && contentQty>0) qtyInput.value = packQty * contentQty;
+  updatePurchasePreview();
+}
+function purchaseCalculation(){
+  const ing = state.ingredients.find(i=>i.id===val("bIng"));
+  const qty = num(val("bQty")), total = num(val("bTotal"));
+  const oldStock = num(ing?.stock), oldAvgCost = num(ing?.avgCost);
+  const unitCost = qty>0 ? total/qty : 0;
+  const newStock = oldStock + qty;
+  const newAvgCost = newStock>0 ? ((oldStock*oldAvgCost)+total)/newStock : 0;
+  return {ing,qty,total,oldStock,oldAvgCost,unitCost,newStock,newAvgCost};
+}
+function updatePurchasePreview(){
+  const c = purchaseCalculation();
+  const el = document.getElementById("purchasePreview");
+  if(!el) return;
+  el.innerHTML = `<div class="card" style="box-shadow:none">
+    <h3>Preview Perhitungan Pembelian</h3>
+    <div class="grid cols-4">
+      <div class="kpi"><span class="label">Harga Beli/Satuan</span><span class="value">${rupiah(c.unitCost)}</span></div>
+      <div class="kpi"><span class="label">Stok Lama</span><span class="value">${fmt.format(c.oldStock)}</span></div>
+      <div class="kpi"><span class="label">Stok Baru</span><span class="value">${fmt.format(c.newStock)}</span></div>
+      <div class="kpi"><span class="label">Harga Rata-rata Baru</span><span class="value">${rupiah(c.newAvgCost)}</span></div>
+    </div>
+  </div>`;
+}
+function savePurchase(){
+  const calculation = purchaseCalculation();
+  const ing = calculation.ing;
+  if(!ing){toast("Bahan belum dipilih."); return;}
+  const {qty,total,oldStock,oldAvgCost,unitCost,newStock,newAvgCost} = calculation;
+  if(qty<=0 || total<=0){toast("Qty dan total pembelian harus lebih dari 0."); return;}
+  ing.stock = newStock;
+  ing.avgCost = newAvgCost;
+  state.purchases.unshift({id:uid("pur_"),date:val("bDate"),ingredientId:ing.id,supplierId:val("bSupplier"),qty,total,unitCost,oldStock,newStock,oldAvgCost,newAvgCost,paymentMethod:val("bPay"),note:val("bNote")});
+  syncAllRecipeUnitCosts();
+  saveState(); logActivity(`Pembelian ${ing.name} ditambahkan`); closeModal(); renderView("purchases");
+}
+
+function viewSuppliers(){
+  return unitCostWorkflow("suppliers") + entityTable("suppliers","Supplier",["Nama","PIC","Phone","Alamat","Catatan"], state.suppliers.map(s=>[s.name,s.pic,s.phone,s.address,s.notes]), openSupplierForm, deleteSupplier);
+}
+function openSupplierForm(id=""){
+  const s = state.suppliers.find(x=>x.id===id) || {name:"",pic:"",phone:"",address:"",notes:""};
+  openModal(id?"Edit Supplier":"Tambah Supplier", `
+    <div class="form-grid">
+      <div><label>Nama Supplier</label><input id="sName" value="${escapeHtml(s.name)}"/></div>
+      <div><label>PIC</label><input id="sPic" value="${escapeHtml(s.pic)}"/></div>
+      <div><label>Phone / WA</label><input id="sPhone" value="${escapeHtml(s.phone)}"/></div>
+      <div><label>Alamat</label><input id="sAddress" value="${escapeHtml(s.address)}"/></div>
+      <div class="full"><label>Catatan</label><textarea id="sNotes">${escapeHtml(s.notes)}</textarea></div>
+    </div><div class="receipt-actions"><button class="btn primary" onclick="saveSupplier('${id}')">Simpan Supplier</button></div>`);
+}
+function saveSupplier(id){
+  const data = {name:val("sName"),pic:val("sPic"),phone:val("sPhone"),address:val("sAddress"),notes:val("sNotes")};
+  if(!data.name){toast("Nama supplier wajib diisi.");return;}
+  if(id) Object.assign(state.suppliers.find(x=>x.id===id),data); else state.suppliers.push({id:uid("sup_"),...data});
+  saveState(); closeModal(); renderView("suppliers");
+}
+function deleteSupplier(id){ if(confirm("Hapus supplier?")){ state.suppliers=state.suppliers.filter(x=>x.id!==id); saveState(); renderView("suppliers"); } }
+
+function viewCustomers(){
+  return entityTable("customers","Customer",["Nama","Phone","Alamat","Catatan"], state.customers.map(c=>[c.name,c.phone,c.address,c.notes]), openCustomerForm, deleteCustomer);
+}
+function openCustomerForm(id=""){
+  const c = state.customers.find(x=>x.id===id) || {name:"",phone:"",address:"",notes:""};
+  openModal(id?"Edit Customer":"Tambah Customer", `
+    <div class="form-grid">
+      <div><label>Nama Customer</label><input id="cName" value="${escapeHtml(c.name)}"/></div>
+      <div><label>Phone / WA</label><input id="cPhone" value="${escapeHtml(c.phone)}"/></div>
+      <div class="full"><label>Alamat</label><input id="cAddress" value="${escapeHtml(c.address)}"/></div>
+      <div class="full"><label>Catatan</label><textarea id="cNotes">${escapeHtml(c.notes)}</textarea></div>
+    </div><div class="receipt-actions"><button class="btn primary" onclick="saveCustomer('${id}')">Simpan Customer</button></div>`);
+}
+function saveCustomer(id){
+  const data = {name:val("cName"),phone:val("cPhone"),address:val("cAddress"),notes:val("cNotes")};
+  if(!data.name){toast("Nama customer wajib diisi.");return;}
+  if(id) Object.assign(state.customers.find(x=>x.id===id),data); else state.customers.push({id:uid("cus_"),...data});
+  saveState(); closeModal(); renderView("customers");
+}
+function deleteCustomer(id){ if(confirm("Hapus customer?")){ state.customers=state.customers.filter(x=>x.id!==id); saveState(); renderView("customers"); } }
+
+function viewPromos(){
+  return `
+    <div class="card">
+      <div class="toolbar"><div class="left"><p class="muted">Promo tersimpan untuk referensi campaign. Diskon transaksi tetap bisa input manual di kasir.</p></div><button class="btn primary" onclick="openPromoForm()">+ Tambah Promo</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Periode</th><th>Jenis</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${state.promos.map(p=>`<tr><td><b>${escapeHtml(p.name)}</b></td><td>${p.start} — ${p.end}</td><td>${p.type==="percent"?"Persen":"Nominal"}</td><td class="num">${p.type==="percent"?p.value+"%":rupiah(p.value)}</td><td><span class="badge ${p.active?"good":"bad"}">${p.active?"Aktif":"Nonaktif"}</span></td><td><button class="btn small" onclick="openPromoForm('${p.id}')">Edit</button></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+}
+function openPromoForm(id=""){
+  const p = state.promos.find(x=>x.id===id) || {name:"",type:"percent",value:0,start:todayISO(),end:todayISO(),active:true};
+  openModal(id?"Edit Promo":"Tambah Promo", `
+  <div class="form-grid"><div><label>Nama Promo</label><input id="prName" value="${escapeHtml(p.name)}"/></div><div><label>Jenis</label><select id="prType"><option value="percent" ${p.type==="percent"?"selected":""}>Persen</option><option value="amount" ${p.type==="amount"?"selected":""}>Nominal</option></select></div><div><label>Nilai</label><input id="prValue" type="number" value="${num(p.value)}"/></div><div><label>Status</label><select id="prActive"><option value="true" ${p.active?"selected":""}>Aktif</option><option value="false" ${!p.active?"selected":""}>Nonaktif</option></select></div><div><label>Mulai</label><input id="prStart" type="date" value="${p.start}"/></div><div><label>Selesai</label><input id="prEnd" type="date" value="${p.end}"/></div></div><div class="receipt-actions"><button class="btn primary" onclick="savePromo('${id}')">Simpan Promo</button></div>`);
+}
+function savePromo(id){
+  const data = {name:val("prName"),type:val("prType"),value:num(val("prValue")),start:val("prStart"),end:val("prEnd"),active:val("prActive")==="true"};
+  if(!data.name || data.value<=0){ toast("Nama dan nilai promo wajib diisi."); return; }
+  if(data.start && data.end && data.start>data.end){ toast("Tanggal mulai promo tidak boleh setelah tanggal selesai."); return; }
+  if(id) Object.assign(state.promos.find(x=>x.id===id),data); else state.promos.push({id:uid("prm_"),...data});
+  saveState(); closeModal(); renderView("promos");
+}
+
+function viewExpenses(){
+  return `
+    <div class="card">
+      <div class="toolbar"><div class="left"><input id="expSearch" class="search" placeholder="Cari pengeluaran..." oninput="filterTable('expSearch','expTable')"/></div><button class="btn primary" onclick="openExpenseForm()">+ Tambah Pengeluaran</button></div>
+      <div class="table-wrap"><table id="expTable"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Deskripsi</th><th>Payment</th><th class="num">Nominal</th><th>Aksi</th></tr></thead><tbody>${state.expenses.map(e=>`<tr><td>${e.date}</td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.description)}</td><td>${escapeHtml(e.paymentMethod)}</td><td class="num">${rupiah(e.amount)}</td><td><button class="btn small danger-soft" onclick="deleteExpense('${e.id}')">Hapus</button></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+}
+function openExpenseForm(){
+  openModal("Tambah Pengeluaran", `
+    <div class="form-grid"><div><label>Tanggal</label><input id="eDate" type="date" value="${todayISO()}"/></div><div><label>Kategori</label><input id="eCat" list="expenseCategoryOptions" value="Operasional"/><datalist id="expenseCategoryOptions">${optionHtml(expenseCategories(),"Operasional")}</datalist></div><div><label>Metode Pembayaran</label><select id="ePay">${optionHtml(paymentMethods(),"Cash")}</select></div><div><label>Nominal</label><input id="eAmount" type="number" min="0" value="0"/></div><div class="full"><label>Deskripsi</label><textarea id="eDesc"></textarea></div></div><div class="receipt-actions"><button class="btn primary" onclick="saveExpense()">Simpan Pengeluaran</button></div>`);
+}
+function saveExpense(){
+  const amount=num(val("eAmount"));
+  if(amount<=0){ toast("Nominal pengeluaran harus lebih dari 0."); return; }
+  state.expenses.unshift({id:uid("exp_"),date:val("eDate"),category:val("eCat")||"Operasional",description:val("eDesc"),paymentMethod:val("ePay"),amount});
+  saveState(); closeModal(); renderView("expenses");
+}
+function deleteExpense(id){ if(confirm("Hapus pengeluaran?")){ state.expenses=state.expenses.filter(x=>x.id!==id); saveState(); renderView("expenses"); } }
+
+function viewReports(){
+  const m = dashboardMetrics();
+  return `
+    <div class="grid cols-4">
+      <div class="card kpi"><span class="label">Omzet Periode</span><span class="value">${rupiah(m.sales)}</span></div>
+      <div class="card kpi"><span class="label">COGS/HPP Terjual</span><span class="value">${rupiah(m.sales-m.gross)}</span></div>
+      <div class="card kpi"><span class="label">Pengeluaran</span><span class="value">${rupiah(m.exp)}</span></div>
+      <div class="card kpi"><span class="label">Estimasi Laba Bersih</span><span class="value">${rupiah(m.net)}</span></div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card kpi"><span class="label">Kas Masuk Otomatis</span><span class="value">${rupiah(m.cashIn)}</span><span class="sub">Dari nominal pembayaran order</span></div>
+      <div class="card kpi"><span class="label">Piutang Otomatis</span><span class="value">${rupiah(m.receivable)}</span><span class="sub">Total transaksi dikurangi pembayaran</span></div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card"><h3>Laba Rugi Ringkas</h3>
+        <div class="summary-row"><span>Penjualan Bersih</span><b>${rupiah(m.sales)}</b></div>
+        <div class="summary-row"><span>HPP Produk</span><b>-${rupiah(m.sales-m.gross)}</b></div>
+        <div class="summary-row"><span>Gross Profit</span><b>${rupiah(m.gross)}</b></div>
+        <div class="summary-row"><span>Pengeluaran Operasional</span><b>-${rupiah(m.exp)}</b></div>
+        <div class="summary-row"><span>Kas Masuk</span><b>${rupiah(m.cashIn)}</b></div>
+        <div class="summary-row"><span>Piutang</span><b>${rupiah(m.receivable)}</b></div>
+        <div class="summary-row total"><span>Net Profit</span><b>${rupiah(m.net)}</b></div>
+        <div class="inline-actions">
+          <button class="btn primary" onclick="exportReportExcel()">Download Excel</button>
+          <button class="btn" onclick="exportReportPDF()">Download PDF</button>
+          <button class="btn" onclick="exportProfitCSV()">Export CSV</button>
+        </div>
+      </div>
+      <div class="card"><h3>Penjualan Bulanan Tahun Ini</h3><div id="chartMonthly" class="chart-list"></div></div>
+      <div class="card"><h3>Best Seller</h3><div id="chartReportProducts" class="chart-list"></div></div>
+      <div class="card"><h3>Channel Penjualan</h3><div id="chartReportChannel" class="chart-list"></div></div>
+    </div>
+  `;
+}
+function renderReportCharts(){
+  const year = new Date().getFullYear();
+  const rows = Array.from({length:12},(_,i)=>{
+    const month = String(i+1).padStart(2,"0");
+    const total = state.orders.filter(o=>o.status!=="Cancelled" && o.date.startsWith(`${year}-${month}`)).reduce((s,o)=>s+calcOrder(o).total,0);
+    return [new Date(year,i,1).toLocaleString("id-ID",{month:"short"}), total];
+  });
+  renderBars("chartMonthly", rows);
+  renderBars("chartReportProducts", productSales().map(x=>[x.name,x.total]));
+  renderBars("chartReportChannel", groupSum(periodOrders(), o=>o.channel, o=>calcOrder(o).total));
+}
+function exportProfitCSV(){
+  const m = dashboardMetrics();
+  const rows = [["Komponen","Nominal"],["Penjualan Bersih",m.sales],["HPP Produk",m.sales-m.gross],["Gross Profit",m.gross],["Pengeluaran",m.exp],["Net Profit",m.net]];
+  download("laporan-laba-rugi-sugar-butters.csv", toCSV(rows), "text/csv");
+}
+function reportPeriodLabel(){
+  const a = document.getElementById("filterStart")?.value || "awal";
+  const b = document.getElementById("filterEnd")?.value || "akhir";
+  return `${a} s/d ${b}`;
+}
+function reportFileBase(){
+  const name = (state.settings.businessName || "sugar-butters").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const a = (document.getElementById("filterStart")?.value || todayISO()).replaceAll("-","");
+  const b = (document.getElementById("filterEnd")?.value || todayISO()).replaceAll("-","");
+  return `laporan-${name}-${a}-${b}`;
+}
+function reportMonthlyRows(){
+  const start = document.getElementById("filterStart")?.value || todayISO();
+  const year = Number(start.slice(0,4)) || new Date().getFullYear();
+  return Array.from({length:12},(_,i)=>{
+    const month = String(i+1).padStart(2,"0");
+    const orders = state.orders.filter(o=>o.status!=="Cancelled" && o.date.startsWith(`${year}-${month}`));
+    const omzet = orders.reduce((s,o)=>s+calcOrder(o).total,0);
+    return [new Date(year,i,1).toLocaleString("id-ID",{month:"long"}), orders.length, omzet];
+  });
+}
+function reportData(){
+  const m = dashboardMetrics();
+  const orders = periodOrders();
+  const expenses = periodExpenses();
+  return {
+    m, orders, expenses,
+    summary:[
+      ["Nama Bisnis", state.settings.businessName || "-"],
+      ["Outlet", state.settings.outletName || "-"],
+      ["Periode", reportPeriodLabel()],
+      ["Jumlah Order", m.count],
+      ["Item Terjual", m.items],
+      ["Omzet", m.sales],
+      ["HPP Terjual", m.sales - m.gross],
+      ["Gross Profit", m.gross],
+      ["Pengeluaran", m.exp],
+      ["Net Profit", m.net],
+      ["Kas Masuk", m.cashIn],
+      ["Piutang", m.receivable],
+      ["Average Basket", Math.round(m.avg)]
+    ],
+    monthly:reportMonthlyRows(),
+    products:productSales().map(x=>[x.name,x.qty,x.total]),
+    channel:groupSum(orders, o=>o.channel, o=>calcOrder(o).total),
+    payment:groupSum(orders, o=>o.paymentMethod, o=>calcOrder(o).total),
+    orderRows:orders.map(o=>{
+      const c = calcOrder(o);
+      return [o.date,o.time||"",o.orderNo,o.customerName||"-",o.phone||"-",o.channel,o.paymentMethod,o.status,o.items.map(it=>`${it.name} x${it.qty}`).join("; "),c.subtotal,c.discount,c.service,c.tax,c.total,o.paid||0,Math.max(0,num(o.paid)-c.total),o.promoName||"",o.paymentStatus||""];
+    }),
+    expenseRows:expenses.map(e=>[e.date,e.category,e.description,e.paymentMethod,e.amount])
+  };
+}
+function excelCell(v){
+  return `<td>${escapeHtml(v)}</td>`;
+}
+function excelTable(title, headers, rows){
+  return `<h2>${escapeHtml(title)}</h2><table><thead><tr>${headers.map(h=>`<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(excelCell).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function exportReportExcel(){
+  const d = reportData();
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+    body{font-family:Arial,sans-serif;color:#2a1a12}
+    h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:24px 0 8px}
+    .muted{color:#777;margin:0 0 18px}
+    table{border-collapse:collapse;width:100%;margin-bottom:10px}
+    th{background:#8b4a2b;color:#fff}
+    th,td{border:1px solid #d9c2b2;padding:7px;text-align:left;vertical-align:top}
+    td:nth-child(n+2){mso-number-format:"\\#\\,\\#\\#0"}
+  </style></head><body>
+    <h1>Laporan ${escapeHtml(state.settings.businessName || "Sugar Butters")}</h1>
+    <p class="muted">Outlet: ${escapeHtml(state.settings.outletName || "-")} | Periode: ${escapeHtml(reportPeriodLabel())} | Dibuat: ${new Date().toLocaleString("id-ID")}</p>
+    ${excelTable("Ringkasan",["Komponen","Nilai"],d.summary)}
+    ${excelTable("Transaksi",["Tanggal","Jam","No Order","Customer","WhatsApp","Channel","Payment","Status","Item","Subtotal","Diskon","Service","Pajak","Total","Bayar","Kembali","Promo","Status Bayar"],d.orderRows)}
+    ${excelTable("Best Seller",["Produk","Qty Terjual","Omzet"],d.products)}
+    ${excelTable("Channel Penjualan",["Channel","Omzet"],d.channel)}
+    ${excelTable("Metode Pembayaran",["Payment","Nominal"],d.payment)}
+    ${excelTable("Penjualan Bulanan",["Bulan","Jumlah Order","Omzet"],d.monthly)}
+    ${excelTable("Pengeluaran",["Tanggal","Kategori","Deskripsi","Payment","Nominal"],d.expenseRows)}
+  </body></html>`;
+  download(`${reportFileBase()}.xls`, html, "application/vnd.ms-excel;charset=utf-8");
+}
+function pdfEscapeLine(s){
+  return safePdfLine(s).replace(/[()\\]/g, "");
+}
+function downloadPdfLines(filename, lines){
+  const safeLines = lines.map(pdfEscapeLine);
+  const objects = [];
+  const add = s => { objects.push(s); return objects.length; };
+  const pageW = 595, pageH = Math.max(842, 70 + safeLines.length*13);
+  const content = `BT /F1 9 Tf 36 ${pageH-36} Td ${safeLines.map((l,i)=>`${i? "0 -13 Td ":""}(${l}) Tj`).join(" ")} ET`;
+  const fontId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>");
+  const contentId = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const pageId = add(`<< /Type /Page /Parent 0 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+  const pagesId = add(`<< /Type /Pages /Kids [${pageId} 0 R] /Count 1 >>`);
+  objects[pageId-1] = objects[pageId-1].replace("/Parent 0 0 R", `/Parent ${pagesId} 0 R`);
+  const catalogId = add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  let pdf = "%PDF-1.4\n";
+  const xref = [0];
+  objects.forEach((o,i)=>{ xref.push(pdf.length); pdf += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const start = pdf.length;
+  pdf += `xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;
+  xref.slice(1).forEach(off => pdf += String(off).padStart(10,"0")+" 00000 n \n");
+  pdf += `trailer << /Size ${objects.length+1} /Root ${catalogId} 0 R >>\nstartxref\n${start}\n%%EOF`;
+  const bytes = new Uint8Array(pdf.length);
+  for(let i=0;i<pdf.length;i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+  const blob = new Blob([bytes],{type:"application/pdf"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function exportReportPDF(){
+  const d = reportData();
+  const width = 82;
+  const lines = [
+    receiptCenter(`LAPORAN ${String(state.settings.businessName || "SUGAR BUTTERS").toUpperCase()}`, width),
+    receiptCenter(`${state.settings.outletName || "-"} | ${reportPeriodLabel()}`, width),
+    receiptCenter(`Dibuat ${new Date().toLocaleString("id-ID")}`, width),
+    receiptLine(width, "="),
+    "RINGKASAN",
+    ...d.summary.slice(3).map(([k,v])=>receiptPair(k, typeof v === "number" ? rupiah(v) : v, width)),
+    receiptLine(width, "-"),
+    "CHANNEL PENJUALAN",
+    ...(d.channel.length ? d.channel.map(([k,v])=>receiptPair(k, rupiah(v), width)) : ["Belum ada data channel."]),
+    receiptLine(width, "-"),
+    "METODE PEMBAYARAN",
+    ...(d.payment.length ? d.payment.map(([k,v])=>receiptPair(k, rupiah(v), width)) : ["Belum ada data pembayaran."]),
+    receiptLine(width, "-"),
+    "BEST SELLER",
+    ...(d.products.length ? d.products.slice(0,15).map(([name,qty,total])=>receiptPair(`${name} (${qty})`.slice(0,45), rupiah(total), width)) : ["Belum ada produk terjual."]),
+    receiptLine(width, "-"),
+    "PENJUALAN BULANAN",
+    ...d.monthly.map(([month,count,total])=>receiptPair(`${month} (${count} order)`, rupiah(total), width)),
+    receiptLine(width, "-"),
+    "TRANSAKSI TERBARU",
+    ...(d.orderRows.length ? d.orderRows.slice(0,25).map(r=>receiptPair(`${r[0]} ${r[2]} ${String(r[3]).slice(0,18)}`, rupiah(r[13]), width)) : ["Belum ada transaksi pada periode ini."]),
+    receiptLine(width, "="),
+    "Catatan: File Excel berisi detail transaksi dan pengeluaran lebih lengkap."
+  ];
+  downloadPdfLines(`${reportFileBase()}.pdf`, lines);
+}
+
+function viewSettings(){
+  const s = state.settings;
+  return `
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Profil Bisnis</h3>
+        <div class="form-grid">
+          <div><label>Nama Bisnis</label><input id="setBusiness" value="${escapeHtml(s.businessName)}"/></div>
+          <div><label>Nama Outlet</label><input id="setOutlet" value="${escapeHtml(s.outletName)}"/></div>
+          <div><label>Owner</label><input id="setOwner" value="${escapeHtml(s.ownerName)}"/></div>
+          <div><label>WhatsApp Bisnis</label><input id="setPhone" value="${escapeHtml(s.phone)}"/></div>
+          <div><label>Email Bisnis</label><input id="setBusinessEmail" type="email" value="${escapeHtml(s.businessEmail || "")}"/></div>
+          <div><label>Instagram</label><input id="setIg" value="${escapeHtml(s.instagram)}"/></div>
+          <div><label>Upload Logo</label><input type="file" accept="image/*" onchange="imageInputHandler(this,'setLogo')"/></div>
+          <div class="full"><label>Alamat</label><input id="setAddress" value="${escapeHtml(s.address)}"/></div>
+          <div><label>WhatsApp Lupa Password</label><input id="setRecoveryWa" value="${escapeHtml(s.loginRecoveryWhatsapp || s.phone || "")}"/></div>
+          <div><label>Email Lupa Password</label><input id="setRecoveryEmail" type="email" value="${escapeHtml(s.loginRecoveryEmail || s.businessEmail || "")}"/></div>
+          <div class="full"><label>Data Logo</label><textarea id="setLogo">${escapeHtml(s.logo||"")}</textarea></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Setting Kasir & Struk</h3>
+        <div class="form-grid">
+          <div><label>Prefix Nomor Order</label><input id="setPrefix" value="${escapeHtml(s.orderPrefix)}"/></div>
+          <div><label>Prefix SKU Produk</label><input id="setSkuPrefix" value="${escapeHtml(s.skuPrefix || s.orderPrefix || "SB")}"/></div>
+          <div><label>Nomor Order Berikutnya</label><input id="setNextNo" type="number" value="${num(s.nextOrderNo)}"/></div>
+          <div><label>Pajak %</label><input id="setTax" type="number" value="${num(s.taxRate)}"/></div>
+          <div><label>Service %</label><input id="setService" type="number" value="${num(s.serviceRate)}"/></div>
+          <div><label>Ukuran Kertas Struk</label><select id="setReceiptPaper"><option value="58" ${String(s.receiptPaper||"58")==="58"?"selected":""}>Thermal 58mm</option><option value="80" ${String(s.receiptPaper||"58")==="80"?"selected":""}>Thermal 80mm</option></select></div>
+          <div><label>Jumlah Copy Default</label><input id="setReceiptCopies" type="number" min="1" max="3" value="${num(s.receiptCopies)||1}"/></div>
+          <div><label>Nama Kasir Default</label><input id="setCashierLabel" value="${escapeHtml(s.cashierLabel || "Kasir")}"/></div>
+          <div><label>Mode Printer</label><select id="setPrinterMode"><option ${String(s.printerMode||"").includes("Browser")?"selected":""}>Browser / Bluetooth paired</option><option ${String(s.printerMode||"")==="Bluetooth direct"?"selected":""}>Bluetooth direct</option><option ${String(s.printerMode||"")==="Save PDF only"?"selected":""}>Save PDF only</option></select></div>
+          <div class="full"><label>Header Struk</label><input id="setHeader" value="${escapeHtml(s.receiptHeader)}"/></div>
+          <div class="full"><label>Footer Struk</label><textarea id="setFooter">${escapeHtml(s.receiptFooter)}</textarea></div>
+          <div class="full"><label>Catatan Bawah Struk</label><textarea id="setReceiptNote">${escapeHtml(s.receiptNote || "")}</textarea></div>
+          <div class="full"><label>Opening WhatsApp</label><textarea id="setWaOpen">${escapeHtml(s.waOpening)}</textarea></div>
+          <div class="full"><label>Closing WhatsApp</label><textarea id="setWaClose">${escapeHtml(s.waClosing)}</textarea></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Otomatisasi Aplikasi</h3>
+        <p class="muted">Pilihan ini menjaga alur bahan, resep, produk, kasir, dan laporan tetap tersinkron otomatis. Semua tetap dapat diperiksa sebelum transaksi disimpan.</p>
+        <div class="form-grid">
+          <div><label>Harga Jual dari Resep</label><select id="setAutoRecipePrice"><option value="true" ${s.autoApplyRecipePrice!==false?"selected":""}>Otomatis terapkan</option><option value="false" ${s.autoApplyRecipePrice===false?"selected":""}>Konfirmasi manual</option></select></div>
+          <div><label>Promo Kasir</label><select id="setAutoPromo"><option value="true" ${s.autoApplyPromo!==false?"selected":""}>Pilih promo terbaik otomatis</option><option value="false" ${s.autoApplyPromo===false?"selected":""}>Pilih manual</option></select></div>
+          <div><label>Nominal Bayar Kasir</label><select id="setAutoPaid"><option value="true" ${s.autoPaidExact!==false?"selected":""}>Isi sesuai total otomatis</option><option value="false" ${s.autoPaidExact===false?"selected":""}>Input manual</option></select></div>
+          <div><label>Validasi Stok</label><select id="setPreventNegative"><option value="true" ${s.preventNegativeStock!==false?"selected":""}>Cegah stok minus</option><option value="false" ${s.preventNegativeStock===false?"selected":""}>Izinkan dengan peringatan</option></select></div>
+        </div>
+        <div class="inline-actions" style="margin-top:12px"><button class="btn good" onclick="saveSettings();runAutomaticSync()">Hitung & Sinkronkan Semua Sekarang</button></div>
+      </div>
+      <div class="card">
+        <h3>User & Password Login</h3>
+        <p class="muted">Buat user manual untuk Owner/Admin/Kasir. User aktif wajib login dari halaman depan.</p>
+        <input id="loginUserId" type="hidden"/>
+        <div class="form-grid">
+          <div><label>Nama User</label><input id="loginUserName" placeholder="Contoh: Kasir 1" oninput="fillAutomaticUsername('loginUserName','loginUsername')"/></div>
+          <div><label>Username</label><input id="loginUsername" placeholder="Otomatis dari nama/email" oninput="this.dataset.manual='true'"/></div>
+          <div><label>Email Login</label><input id="loginUserEmail" type="email" placeholder="email@bisnis.com" oninput="fillAutomaticUsername('loginUserEmail','loginUsername');fillRecoveryEmail()"/></div>
+          <div><label>WhatsApp User</label><input id="loginUserPhone" placeholder="08xxxxxxxxxx"/></div>
+          <div><label>Email Lupa Password</label><input id="loginUserRecoveryEmail" type="email" placeholder="email pemulihan"/></div>
+          <div><label>Role</label><select id="loginUserRole"><option>Owner</option><option>Admin</option><option>Kasir</option></select></div>
+          <div><label>Password</label><input id="loginUserPassword" type="password" placeholder="Isi password baru"/></div>
+          <div><label>Status</label><select id="loginUserActive"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div>
+        </div>
+        <div class="inline-actions" style="margin-top:12px">
+          <button class="btn primary" onclick="saveLoginUser()">Simpan User</button>
+          <button class="btn" onclick="clearLoginUserForm()">Bersihkan Form</button>
+        </div>
+        <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Nama</th><th>User</th><th>Email</th><th>WhatsApp</th><th>Email Pemulihan</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${(state.users || []).map(u=>`<tr><td>${escapeHtml(u.name)}</td><td>${escapeHtml(u.username || "-")}</td><td>${escapeHtml(u.email || "-")}</td><td>${escapeHtml(u.phone || "-")}</td><td>${escapeHtml(u.recoveryEmail || "-")}</td><td>${escapeHtml(u.role)}</td><td><span class="badge ${u.active===false?"bad":"good"}">${u.active===false?"Nonaktif":"Aktif"}</span></td><td class="inline-actions"><button class="btn small" onclick="editLoginUser('${u.id}')">Edit</button><button class="btn small" onclick="toggleLoginUserStatus('${u.id}')">${u.active===false?"Aktifkan":"Nonaktifkan"}</button><button class="btn small danger-soft" onclick="deleteLoginUser('${u.id}')">Hapus</button></td></tr>`).join("") || `<tr><td colspan="8" class="muted">Belum ada user. Klik Buat User Pertama di halaman login atau isi form ini untuk membuat minimal 1 user aktif.</td></tr>`}</tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>Kelengkapan Fitur Kasir</h3>
+        <div class="summary-row"><span>Format struk thermal ala POS modern</span><b class="badge good">Aktif</b></div>
+        <div class="summary-row"><span>Ukuran 58mm / 80mm</span><b class="badge good">Aktif</b></div>
+        <div class="summary-row"><span>Print browser & printer bluetooth yang sudah paired</span><b class="badge good">Aktif</b></div>
+        <div class="summary-row"><span>Bluetooth direct dari browser</span><b class="badge warn">Eksperimental</b></div>
+        <div class="summary-row"><span>Download struk PNG/PDF</span><b class="badge good">Aktif</b></div>
+        <div class="summary-row"><span>WhatsApp isi struk otomatis</span><b class="badge good">Aktif</b></div>
+        <p class="muted">Untuk hasil paling mirip mesin kasir, gunakan printer thermal 58mm, margin none/minimum, scale 100%, dan matikan header/footer browser.</p>
+      </div>
+      <div class="card">
+        <h3>Akses Google Drive</h3>
+        <p class="muted">Penyimpanan memakai Google Apps Script milik akun Google Anda sebagai jembatan ke Google Sheet di Google Drive. Tidak memerlukan Google Cloud Project, OAuth Client ID, atau API Key.</p>
+        <div class="form-grid">
+          <div class="full"><label>URL Web App Google Apps Script</label><input id="setGoogleWebAppUrl" value="${escapeHtml(s.googleWebAppUrl || "")}" placeholder="https://script.google.com/macros/s/.../exec"/></div>
+          <div class="full"><label>Kunci Akses Opsional</label><input id="setGoogleAccessKey" value="${escapeHtml(s.googleAccessKey || "")}" placeholder="Buat kata rahasia sendiri, atau kosongkan"/></div>
+          <div class="full"><label>Google Sheet Database</label><input value="${escapeHtml(s.googleSheetId || "Dibuat otomatis saat koneksi pertama")}" readonly/></div>
+        </div>
+        <div class="summary-row"><span>Status Google</span><b class="badge ${state.settings.googleDriveEmail ? "good" : "warn"}">${escapeHtml(state.settings.googleDriveEmail || "Belum tersambung")}</b></div>
+        <div class="inline-actions">
+          <button class="btn good" onclick="saveSettings();connectGoogleDrive()">Simpan & Hubungkan Google Drive</button>
+          <button class="btn" onclick="loadStateFromGoogleDriveDirect()">Muat dari Google Sheet</button>
+          <button class="btn" onclick="saveStateToGoogleDriveDirect()">Simpan ke Google Sheet</button>
+          <button class="btn" onclick="openGoogleSheetDatabase()">Buka Google Sheet</button>
+        </div>
+        <p class="muted" style="margin-top:12px">Langkah singkat: buka script.google.com → buat project → salin file <b>Code.gs</b> dari paket → Deploy sebagai Web App → salin URL berakhiran <b>/exec</b> ke kolom di atas.</p>
+      </div>
+      <div class="card">
+        <h3>Backup, Import, Reset</h3>
+        <p class="muted">Gunakan backup sebelum reset. Import harus memakai file JSON hasil backup aplikasi ini. Data Google Drive aktif setelah koneksi Google Sheet berhasil diatur.</p>
+        <div class="inline-actions">
+          <button class="btn" onclick="backupData()">Download Backup JSON</button>
+          <button class="btn good" onclick="validateSystem()">System Check</button>
+          <button class="btn" onclick="openGoogleSheetDatabase()">Buka Google Sheet</button>
+          <label class="btn">Import JSON<input type="file" accept="application/json" style="display:none" onchange="importBackup(this)"/></label>
+          <button class="btn danger-soft" onclick="resetDemo()">Reset Demo</button>
+          <button class="btn danger" onclick="resetEmpty()">Reset Kosong</button>
+        </div>
+      </div>
+    </div>
+    <div class="receipt-actions"><button class="btn primary" onclick="saveSettings()">Simpan Semua Setting</button></div>
+  `;
+}
+function saveSettings(){
+  Object.assign(state.settings, {
+    businessName:val("setBusiness"), outletName:val("setOutlet"), ownerName:val("setOwner"), phone:val("setPhone"), instagram:val("setIg"),
+    businessEmail:val("setBusinessEmail"), loginRecoveryWhatsapp:val("setRecoveryWa"), loginRecoveryEmail:val("setRecoveryEmail"),
+    address:val("setAddress"), logo:val("setLogo"), orderPrefix:val("setPrefix") || "SB", skuPrefix:val("setSkuPrefix") || val("setPrefix") || "SB", nextOrderNo:num(val("setNextNo"))||1,
+    taxRate:num(val("setTax")), serviceRate:num(val("setService")),
+    receiptPaper:val("setReceiptPaper") || "58", receiptCopies:Math.max(1,num(val("setReceiptCopies"))||1),
+    cashierLabel:val("setCashierLabel") || "Kasir", printerMode:val("setPrinterMode"),
+    receiptHeader:val("setHeader"), receiptFooter:val("setFooter"), receiptNote:val("setReceiptNote"),
+    waOpening:val("setWaOpen"), waClosing:val("setWaClose"),
+    autoApplyRecipePrice:val("setAutoRecipePrice")!=="false",
+    autoApplyPromo:val("setAutoPromo")!=="false",
+    autoPaidExact:val("setAutoPaid")!=="false",
+    preventNegativeStock:val("setPreventNegative")!=="false",
+    googleWebAppUrl:val("setGoogleWebAppUrl").trim(),
+    googleAccessKey:val("setGoogleAccessKey").trim()
+  });
+  saveState(); updateBrand(); toast("Setting berhasil disimpan.");
+}
+function clearLoginUserForm(){
+  ["loginUserId","loginUserName","loginUsername","loginUserEmail","loginUserPhone","loginUserRecoveryEmail","loginUserPassword"].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value = "";
+  });
+  const role = document.getElementById("loginUserRole");
+  const active = document.getElementById("loginUserActive");
+  if(role) role.value = "Kasir";
+  if(active) active.value = "true";
+  const username=document.getElementById("loginUsername");
+  if(username) delete username.dataset.manual;
+}
+function fillRecoveryEmail(){
+  const recovery=document.getElementById("loginUserRecoveryEmail");
+  if(recovery && !recovery.value) recovery.value=val("loginUserEmail");
+}
+function editLoginUser(id){
+  const u = (state.users || []).find(x => x.id === id);
+  if(!u) return;
+  document.getElementById("loginUserId").value = u.id;
+  document.getElementById("loginUserName").value = u.name || "";
+  document.getElementById("loginUsername").value = u.username || "";
+  document.getElementById("loginUsername").dataset.manual = "true";
+  document.getElementById("loginUserEmail").value = u.email || "";
+  document.getElementById("loginUserPhone").value = u.phone || "";
+  document.getElementById("loginUserRecoveryEmail").value = u.recoveryEmail || "";
+  document.getElementById("loginUserRole").value = u.role || "Kasir";
+  document.getElementById("loginUserPassword").value = "";
+  document.getElementById("loginUserActive").value = u.active === false ? "false" : "true";
+  toast("Data user dimuat ke form. Isi password hanya jika ingin mengganti.");
+}
+function saveLoginUser(){
+  state.users = Array.isArray(state.users) ? state.users : [];
+  const id = val("loginUserId");
+  const username = val("loginUsername").trim();
+  const email = val("loginUserEmail").trim();
+  const password = val("loginUserPassword");
+  if(!username && !email){ toast("Isi username atau email login."); return; }
+  const duplicate = state.users.find(u => u.id !== id && (
+    (username && String(u.username || "").toLowerCase() === username.toLowerCase()) ||
+    (email && String(u.email || "").toLowerCase() === email.toLowerCase())
+  ));
+  if(duplicate){ toast("Username atau email sudah dipakai user lain."); return; }
+  const existing = state.users.find(u => u.id === id);
+  if(!existing && !password){ toast("Password wajib diisi untuk user baru."); return; }
+  const data = {
+    id: existing?.id || uid("usr_"),
+    name:val("loginUserName").trim() || username || email || "User",
+    username,
+    email,
+    phone:val("loginUserPhone").trim(),
+    recoveryEmail:val("loginUserRecoveryEmail").trim() || email,
+    role:val("loginUserRole") || "Kasir",
+    password:password || existing?.password || "",
+    active:val("loginUserActive") !== "false"
+  };
+  if(existing) Object.assign(existing, data);
+  else state.users.push(data);
+  if(activeLoginUsers().length === 0){ data.active = true; toast("Minimal harus ada 1 user aktif."); }
+  saveState();
+  renderView("settings");
+  toast("User login berhasil disimpan.");
+}
+function deleteLoginUser(id){
+  const u = (state.users || []).find(x => x.id === id);
+  if(!u) return;
+  const activeCount = activeLoginUsers().length;
+  if(u.active !== false && activeCount <= 1){
+    toast("Tidak bisa hapus user aktif terakhir.");
+    return;
+  }
+  if(!confirm(`Hapus user ${u.name || u.username || u.email}?`)) return;
+  state.users = state.users.filter(x => x.id !== id);
+  saveState();
+  if(readSession().id === id) logout();
+  else renderView("settings");
+}
+function toggleLoginUserStatus(id){
+  const u = (state.users || []).find(x => x.id === id);
+  if(!u) return;
+  const willDeactivate = u.active !== false;
+  if(willDeactivate && activeLoginUsers().length <= 1){
+    toast("Tidak bisa nonaktifkan user aktif terakhir.");
+    return;
+  }
+  u.active = willDeactivate ? false : true;
+  saveState();
+  if(readSession().id === id && u.active === false) logout();
+  else renderView("settings");
+  toast(u.active ? "User berhasil diaktifkan." : "User berhasil dinonaktifkan.");
+}
+function backupData(){
+  download(`backup-sugar-butters-pos-${todayISO()}.json`, JSON.stringify(state,null,2), "application/json");
+}
+function openGoogleSheetDatabase(){
+  const url = state.settings.googleSheetId
+    ? `https://docs.google.com/spreadsheets/d/${state.settings.googleSheetId}/edit`
+    : localStorage.getItem(APP_KEY + "_SHEET_URL");
+  if(url) window.open(url, "_blank");
+  else toast("Google Sheet ID belum diisi di Setting.");
+}
+function importBackup(input){
+  const f = input.files?.[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!data.settings || !data.products) throw new Error("Format tidak cocok");
+      state = normalizeState(data); saveState(); updateBrand(); renderView("dashboard"); toast("Backup berhasil diimport dan diperbaiki otomatis.");
+    }catch(err){ toast("Import gagal: file JSON tidak cocok."); }
+  };
+  reader.readAsText(f);
+}
+function resetDemo(){
+  if(!confirm("Reset ke data demo? Semua data saat ini akan diganti.")) return;
+  state = normalizeState(defaultState()); saveState(); updateBrand(); renderView("dashboard");
+}
+function resetEmpty(){
+  if(!confirm("Reset kosong? Semua transaksi dan master data akan dihapus.")) return;
+  const d = defaultState();
+  d.products=[]; d.ingredients=[]; d.suppliers=[]; d.recipes=[]; d.customers=[]; d.promos=[]; d.orders=[]; d.purchases=[]; d.expenses=[]; d.activity=[];
+  state = normalizeState(d); saveState(); updateBrand(); renderView("dashboard");
+}
+
+function validateSystem(){
+  const checks = [];
+  checks.push(["Login manual user/password", typeof login === "function" && Array.isArray(state.users)]);
+  checks.push(["Tombol buat user pertama", !!document.getElementById("firstUserBtn") && typeof openFirstUserSetup === "function"]);
+  checks.push(["Tambah/registrasi user tanpa menimpa user lama", typeof saveFirstUser === "function" && Array.isArray(state.users)]);
+  checks.push(["Pilihan simpan login", !!document.getElementById("rememberLogin") && typeof saveLoginSession === "function"]);
+  checks.push(["Sesi tetap tersimpan saat aplikasi dibuka ulang", typeof restoreSavedLoginForm === "function" && typeof isSessionValid === "function"]);
+  checks.push(["Kelola user tambah/edit/hapus/nonaktif", typeof saveLoginUser === "function" && typeof editLoginUser === "function" && typeof deleteLoginUser === "function" && typeof toggleLoginUserStatus === "function"]);
+  checks.push(["Minimal 1 user aktif", activeLoginUsers().length >= 1]);
+  checks.push(["Lupa password WhatsApp/Email", typeof openForgotPassword === "function" && typeof sendPasswordWhatsApp === "function" && typeof sendPasswordEmail === "function"]);
+  checks.push(["Master produk", Array.isArray(state.products)]);
+  checks.push(["Bahan baku", Array.isArray(state.ingredients)]);
+  checks.push(["Resep & HPP", Array.isArray(state.recipes)]);
+  checks.push(["Kasir POS", typeof checkout === "function" && typeof addToCart === "function"]);
+  checks.push(["Struk print", typeof receiptText === "function"]);
+  checks.push(["Format struk 58/80mm", typeof receiptWidth === "function" && typeof printReceipt === "function"]);
+  checks.push(["Panduan bluetooth", typeof printBluetoothReceipt === "function" && typeof showBluetoothHelp === "function"]);
+  checks.push(["Download PNG", typeof downloadReceiptPNG === "function"]);
+  checks.push(["Download PDF", typeof downloadReceiptPDF === "function"]);
+  checks.push(["Export laporan Excel", typeof exportReportExcel === "function"]);
+  checks.push(["Export laporan PDF", typeof exportReportPDF === "function"]);
+  checks.push(["Logo/profil bisnis tampil di login", !!document.getElementById("loginBusinessName")]);
+  checks.push(["Google Drive tanpa Cloud Project", hasGoogleSheetBackend() || hasGoogleDirectConfig()]);
+  checks.push(["URL Web App Apps Script", hasGoogleSheetBackend() || hasGoogleDirectConfig() ? "Tersedia" : "Belum diisi"]);
+  checks.push(["Koneksi Google Drive", !!state.settings.googleDriveEmail ? "Tersambung" : "Mode lokal sebelum koneksi"]);
+  checks.push(["WhatsApp otomatis", typeof openWhatsApp === "function" && cleanPhone("08123456789").startsWith("62")]);
+  checks.push(["Dashboard laporan", typeof dashboardMetrics === "function"]);
+  checks.push(["Backup/import", typeof backupData === "function" && typeof importBackup === "function"]);
+  checks.push(["Tampilan tablet/mobile", typeof toggleMobileMenu === "function" && !!document.getElementById("mobileMenuButton")]);
+  checks.push(["Sinkronisasi otomatis lintas fitur", typeof syncAutomaticData === "function" && typeof runAutomaticSync === "function"]);
+  checks.push(["SKU dan minimum stok otomatis", typeof nextProductSku === "function" && typeof updateAutoMinimum === "function"]);
+  checks.push(["Dropdown pilihan otomatis", typeof paymentMethods === "function" && typeof productCategories === "function" && typeof ingredientUnits === "function"]);
+  checks.push(["Promo dan pembayaran kasir otomatis", typeof promoDiscount === "function" && typeof validateCartStock === "function"]);
+  checks.push(["Kas masuk dan piutang otomatis", typeof dashboardMetrics === "function"]);
+  const ok = checks.every(x=>x[1]);
+  openModal("System Check", `
+    <div class="card" style="box-shadow:none"><h3>Status Aplikasi: <span class="badge ${ok?"good":"bad"}">${ok?"AMAN":"PERLU CEK"}</span></h3>
+    <p class="muted">Versi: ${APP_VERSION}. Pemeriksaan ini memastikan fungsi inti tersedia sebelum digunakan.</p>
+    ${checks.map(([name,pass])=>`<div class="summary-row"><span>${escapeHtml(name)}</span><b class="badge ${pass?"good":"bad"}">${pass?"OK":"ERROR"}</b></div>`).join("")}
+    </div>
+  `);
+}
+function safePdfLine(s){
+  return String(s ?? "")
+    .replace(/[()\\]/g, "")
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[^\x09\x0A\x0D\x20-\x7E]/g, "");
+}
+function viewHelp(){
+  const steps = [
+    ["Setting Profil","Masuk ke Setting, isi nama bisnis, outlet, alamat, WhatsApp, Instagram, upload logo, dan atur format struk/WA."],
+    ["1. Input Supplier","Daftarkan pemasok lebih dahulu agar setiap bahan dan pembelian mempunyai sumber yang jelas."],
+    ["2. Input Bahan & Satuan Dasar","Masukkan bahan dengan satuan yang konsisten, misalnya tepung dalam gram, susu dalam ml, dan box dalam pcs."],
+    ["3. Input Pembelian","Masukkan jumlah dalam satuan dasar dan total harga nota. Aplikasi menghitung harga beli/satuan serta harga rata-rata stok baru."],
+    ["4. Buat Master Produk","Buat nama produk, SKU, kategori, varian/satuan jual, dan stok produk jadi. HPP boleh 0 karena akan dihitung dari resep."],
+    ["5. Buat Resep Batch","Pilih produk, masukkan jumlah hasil jadi per batch, komposisi bahan, tenaga kerja, utilitas, biaya batch lain, overhead satuan, dan kemasan satuan."],
+    ["6. Hasil HPP Satuan","Aplikasi membagi total biaya batch dengan jumlah hasil, lalu menambah biaya per satuan. HPP produk diperbarui otomatis saat resep disimpan."],
+    ["7. Terapkan Harga Jual","Periksa rekomendasi harga per satuan berdasarkan markup, lalu klik Terapkan ke Produk jika sudah sesuai."],
+    ["Transaksi Kasir POS","Pilih produk, isi customer, channel, payment, diskon, bayar, lalu simpan order. Stok produk dan bahan otomatis berkurang."],
+    ["Cetak & WhatsApp","Setelah checkout, klik Print Struk, Print Bluetooth, Download PNG/PDF, atau Buka WhatsApp. Link WA otomatis memakai format 62."],
+    ["Pantau Laporan","Dashboard dan Laporan membaca omzet, gross profit, net profit, produk terlaris, payment, channel, stok rendah, bulanan dan tahunan."],
+    ["Backup Rutin","Download backup JSON dari Setting agar data bisa dipindahkan ke perangkat lain."]
+  ];
+  return `
+    <div class="card">
+      <h3>Alur Penggunaan Aplikasi F&B</h3>
+      <div class="help-list">${steps.map((s,i)=>`<div class="help-step"><div class="no">${i+1}</div><div><b>${s[0]}</b><p class="muted">${s[1]}</p></div></div>`).join("")}</div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card"><h3>Catatan Penting</h3><p class="muted">Aplikasi ini berjalan lokal di browser. Untuk dipakai banyak perangkat secara realtime, perlu backend/database seperti Firebase, Supabase, MySQL, atau Google Apps Script.</p></div>
+      <div class="card"><h3>Ukuran Struk</h3><p class="muted">Struk mendukung 58mm dan 80mm. Di dialog print, pilih printer thermal/bluetooth, margin none/minimum, scale 100%, dan matikan header/footer browser.</p></div>
+    </div>
+  `;
+}
+
+function entityTable(key,title,headers,rows,openFn,deleteFn){
+  const items = state[key];
+  return `
+    <div class="card">
+      <div class="toolbar"><div class="left"><input id="${key}Search" class="search" placeholder="Cari ${title.toLowerCase()}..." oninput="filterTable('${key}Search','${key}Table')"/></div><button class="btn primary" onclick="${openFn.name}()">+ Tambah ${title}</button></div>
+      <div class="table-wrap"><table id="${key}Table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}<th>Aksi</th></tr></thead><tbody>${items.map((item,idx)=>`<tr>${rows[idx].map(v=>`<td>${escapeHtml(v)}</td>`).join("")}<td class="inline-actions"><button class="btn small" onclick="${openFn.name}('${item.id}')">Edit</button><button class="btn small danger-soft" onclick="${deleteFn.name}('${item.id}')">Hapus</button></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+}
+function val(id){ return document.getElementById(id)?.value ?? ""; }
+function setMobileMenu(open){
+  const sidebar = document.getElementById("sidebar");
+  const backdrop = document.getElementById("sidebarBackdrop");
+  const button = document.getElementById("mobileMenuButton");
+  if(!sidebar || !backdrop || !button) return;
+  sidebar.classList.toggle("mobile-open", !!open);
+  backdrop.classList.toggle("hidden", !open);
+  button.setAttribute("aria-expanded", open ? "true" : "false");
+  document.body.classList.toggle("mobile-menu-open", !!open);
+}
+function toggleMobileMenu(){
+  const sidebar = document.getElementById("sidebar");
+  setMobileMenu(!sidebar?.classList.contains("mobile-open"));
+}
+function closeMobileMenu(){ setMobileMenu(false); }
+function openModal(title, body){
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = body;
+  document.getElementById("modal").classList.remove("hidden");
+}
+function closeModal(){
+  document.getElementById("modal").classList.add("hidden");
+  document.getElementById("modalBody").innerHTML = "";
+}
+
+window.addEventListener("error", e => { console.error(e.error || e.message); try{ toast("Terjadi error: " + (e.message || "cek console")); }catch(_){} });
+document.addEventListener("keydown", e => {
+  if(e.key==="Escape"){
+    closeMobileMenu();
+    closeModal();
+  }
+});
+window.addEventListener("resize", () => {
+  if(window.innerWidth > 1100) closeMobileMenu();
+});
+init();
+
+</script>
+</body>
+</html>
